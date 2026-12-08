@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0a0e24">
+<title>Chat App</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
+<style>
+:root{--bg:#0a0e24;--card:#141a38;--soft:#1c2349;--line:#2a336a;--text:#eef0ff;--muted:#9aa3d1;--blue:#4f7cff;--purple:#8b5cf6;--grad:linear-gradient(135deg,#4f7cff,#8b5cf6);--green:#34d399;--red:#ff8097;--warn:#ffd073}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;background:radial-gradient(circle at 20% 0,#1b1f52,var(--bg) 55%);color:var(--text)}
+#shell{height:100vh;height:100dvh;max-width:560px;margin:auto;display:flex;flex-direction:column;position:relative;overflow:hidden}
+h1{font-size:25px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:13px;font-weight:700;color:var(--muted);margin:22px 4px 10px}
+.muted{color:var(--muted)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:12px 16px;border-radius:16px;background:var(--grad);font-weight:700;margin-top:12px;transition:transform .12s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--soft);border:1px solid var(--line)}
+.btn.small{width:auto;min-height:38px;margin:0;padding:7px 14px;border-radius:12px;font-size:13px}
+.btn.danger{background:transparent;border:1px solid var(--red);color:var(--red)}
+.field{display:block;margin-top:14px;font-size:13px;color:var(--muted)}
+.input{width:100%;margin-top:6px;min-height:48px;padding:12px 16px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.scroll{flex:1;overflow-y:auto;padding:20px 16px}
+.view{animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+.grow{flex:1;min-width:0}
+.line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:13px;color:var(--muted)}
+.avatar{position:relative;flex:none;width:48px;height:48px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-weight:800;font-size:18px}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.avatar.on::after{content:'';position:absolute;right:0;bottom:0;width:13px;height:13px;border-radius:50%;background:var(--green);border:2px solid var(--card)}
+.avatar.xl{width:104px;height:104px;font-size:38px;margin:0 auto}
+.badge{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--purple);font-size:12px;font-weight:700;display:grid;place-items:center}
+.number{font:800 26px ui-monospace,monospace;letter-spacing:.04em;margin:4px 0 6px}
+.hero{background:var(--grad);border:0}
+.hero .btn{background:rgba(255,255,255,.18);margin:0}
+.two{display:flex;gap:10px;margin-top:10px}
+.strip{display:flex;gap:14px;overflow-x:auto;padding:2px}
+.strip button{width:64px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px}
+.strip span.line{max-width:64px}
+.empty{text-align:center;color:var(--muted);padding:28px 16px;border:1px dashed var(--line);border-radius:22px}
+.empty strong{display:block;color:var(--text);margin-bottom:4px}
+.skel{height:74px;border-radius:18px;margin-bottom:8px;background:linear-gradient(90deg,var(--card),var(--soft),var(--card));background-size:200% 100%;animation:shine 1.2s infinite}
+@keyframes shine{to{background-position:-200% 0}}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);padding:6px 0;border-radius:14px;position:relative;min-width:0}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.active{color:#fff;background:var(--soft)}
+nav .badge{position:absolute;top:2px;left:55%}
+#main,#chat{flex:1;display:flex;flex-direction:column;min-height:0}
+#chat{position:absolute;inset:0;background:var(--bg);z-index:3;animation:in .2s ease}
+#chat header{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.round{flex:none;width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.round svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#thread{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:6px}
+#thread .empty{margin:auto}
+.day{align-self:center;font-size:12px;color:var(--muted);background:var(--card);padding:3px 12px;border-radius:12px;margin:8px 0}
+.bubble{max-width:82%;align-self:flex-start;background:var(--soft);padding:9px 13px;border-radius:20px 20px 20px 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble.mine{align-self:flex-end;background:linear-gradient(135deg,#3f5fe0,#7446dc);border-radius:20px 20px 6px 20px}
+.bubble small{display:block;text-align:right;font-size:11px;opacity:.75;white-space:nowrap}
+.bubble .read{color:#8ff0ff;font-weight:700}
+.bubble.failed{outline:1px solid var(--red);cursor:pointer}
+#sendForm{display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:var(--card)}
+#sendForm .input{margin:0;border-radius:24px}
+#sendForm .round{background:var(--grad)}
+#toast{position:absolute;left:16px;right:16px;bottom:84px;z-index:9;padding:12px 16px;border-radius:16px;background:#262f66;border:1px solid var(--line);text-align:center;animation:in .2s ease}
+#toast.bad{border-color:var(--red);color:#ffd5dc}
+#offline{background:#5a2740;text-align:center;font-size:13px;padding:6px}
+.logo{width:72px;height:72px;border-radius:24px;background:var(--grad);display:grid;place-items:center;margin:6vh auto 16px;font-size:32px}
+.center{text-align:center}
+.code{font:800 20px ui-monospace,monospace;text-align:center;padding:18px 8px;border:1px dashed var(--warn);border-radius:16px;margin:14px 0;overflow-wrap:anywhere}
+.warn{color:var(--warn)}
+.check{display:flex;gap:10px;margin-top:14px}
+.check input{width:20px;height:20px;flex:none}
+</style>
+</head>
+<body>
+<div id="shell">
+  <div id="offline" hidden>You are offline. Messages will not send until you reconnect.</div>
+
+  <div id="loading" class="scroll"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+
+  <section id="auth" class="scroll view" hidden>
+    <div class="logo">💬</div>
+    <div class="center"><h1 id="title">Welcome back</h1><p class="muted" id="sub">Log in with your username and password.</p></div>
+    <form id="form" class="card" style="margin-top:20px">
+      <label class="field" id="nameRow" hidden>Display name (what friends see)<input class="input" id="name" maxlength="40" autocomplete="name"></label>
+      <label class="field">Username<input class="input" id="username" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label class="field">Password<input class="input" id="password" type="password" maxlength="72" autocomplete="current-password" required></label>
+      <button class="btn" id="submit">Log in</button>
+    </form>
+    <button class="btn ghost" id="switch">Create a new account</button>
+  </section>
+
+  <section id="recovery" class="scroll view" hidden>
+    <div class="card">
+      <h1>Save your recovery code</h1>
+      <p class="warn">This is shown only once. Write it down or keep it somewhere safe and private before you continue. Do not close this page yet.</p>
+      <div class="code" id="code"></div>
+      <button class="btn ghost" id="copyCode">Copy code</button>
+      <label class="check"><input type="checkbox" id="saved">I have saved my recovery code</label>
+      <button class="btn" id="continue" disabled>Continue</button>
+    </div>
+  </section>
+
+  <div id="main" hidden>
+    <div class="scroll" id="scroller">
+      <section id="tab-home" class="view">
+        <div class="row" style="background:none;border:0;padding:0 0 14px">
+          <div id="homeAvatar"></div>
+          <div class="grow"><h1 class="line" id="hello"></h1><div class="sub line" id="handle"></div></div>
+        </div>
+        <div class="card hero">
+          <div>Your number</div><div class="number" id="number"></div>
+          <div class="two"><button class="btn" id="copyNumber">Copy</button><button class="btn" id="share">Share</button></div>
+        </div>
+        <button class="btn ghost" data-go="friends">Add a friend by number</button>
+        <h2>Online now</h2><div id="onlineList"></div>
+        <h2>Recent chats</h2><div id="recentList"></div>
+      </section>
+
+      <section id="tab-chats" class="view" hidden>
+        <h1>Chats</h1>
+        <input class="input" id="chatFilter" type="search" placeholder="Search your chats" aria-label="Search your chats" style="margin:14px 0">
+        <div id="chatList"></div>
+      </section>
+
+      <section id="tab-friends" class="view" hidden>
+        <h1>Friends</h1>
+        <form id="findForm" class="card" style="margin-top:14px">
+          <label class="field" style="margin:0">Add a friend by number<input class="input" id="findNum" inputmode="numeric" maxlength="14" placeholder="99 1234 5678"></label>
+          <button class="btn" id="findBtn">Search</button>
+        </form>
+        <div id="found" style="margin-top:10px"></div>
+        <div id="requestList"></div>
+        <h2>My friends</h2>
+        <input class="input" id="friendFilter" type="search" placeholder="Search your friends" aria-label="Search your friends" style="margin:0 0 10px">
+        <div id="friendList"></div>
+        <div id="sentList"></div>
+      </section>
+
+      <section id="tab-alerts" class="view" hidden>
+        <h1>Notifications</h1>
+        <p class="muted">Updates while the app is open. Phone push alerts are not available yet.</p>
+        <div id="alertList" style="margin-top:14px"></div>
+      </section>
+
+      <section id="tab-settings" class="view" hidden>
+        <h1>Settings</h1>
+        <div class="card center" style="margin-top:14px">
+          <div id="myAvatar"></div>
+          <div class="two" style="justify-content:center">
+            <button class="btn small ghost" id="pickPhoto">Change photo</button>
+            <button class="btn small ghost" id="removePhoto">Remove photo</button>
+          </div>
+          <input type="file" id="photoFile" accept="image/*" hidden>
+          <label class="field" style="text-align:left">Display name<input class="input" id="newName" maxlength="40"></label>
+          <button class="btn" id="saveName">Save name</button>
+        </div>
+        <h2>My account</h2>
+        <div class="card"><div class="sub">Username</div><div id="myUsername"></div><div class="sub" style="margin-top:10px">Number (permanent)</div><div id="myNumber"></div></div>
+        <h2>Security</h2>
+        <div class="card sub">Your recovery code was shown once when you signed up. Password reset is not available yet, so keep your password safe. Messages are not end-to-end encrypted.</div>
+        <button class="btn danger" id="logout">Log out</button>
+      </section>
+    </div>
+    <nav id="nav"></nav>
+  </div>
+
+  <div id="chat" hidden>
+    <header>
+      <button class="round" id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div id="chatAvatar"></div>
+      <div class="grow"><strong class="line" id="chatName" style="display:block"></strong><div class="sub" id="chatState"></div></div>
+    </header>
+    <div id="thread"></div>
+    <form id="sendForm">
+      <input class="input" id="text" maxlength="2000" placeholder="Message" aria-label="Message" autocomplete="off">
+      <button class="round" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-6z"/></svg></button>
+    </form>
+  </div>
+
+  <div id="toast" role="alert" hidden></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let toastTimer;
+function say(text, bad) {
+  clearTimeout(toastTimer);
+  $('toast').hidden = !text;
+  $('toast').textContent = text || '';
+  $('toast').className = bad ? 'bad' : '';
+  if (text) toastTimer = setTimeout(() => $('toast').hidden = true, 4000);
+}
+const fail = error => say(/fetch|network/i.test(error.message) ? 'No connection. Check your internet and try again.' : error.message, true);
+const show = id => ['loading', 'auth', 'recovery', 'main'].forEach(s => $(s).hidden = s !== id);
+
+if (!window.supabase) {
+  show('auth');
+  say('Could not load. Check your internet and refresh the page.', true);
+  throw new Error('library not loaded');
+}
+// The publishable key is meant to be public. Database rules protect the data.
+const SUPABASE_URL = 'https://zrhxudfktxmubxafrmru.supabase.co';
+const db = window.supabase.createClient(SUPABASE_URL, 'sb_publishable_Kp6_SzHoS9FHUqxPYi1dvg_xkhcZfsm');
+// Hidden placeholder address built from the username. No email is ever sent to it.
+const emailFor = u => u + '@eojobo85-crypto.github.io';
+const pretty = n => n.slice(0, 2) + ' ' + n.slice(2, 6) + ' ' + n.slice(6);
+
+let signingUp = false, me = null, profile = null, epoch = 0, tab = 'home';
+let friends = null, recent = null, unread = {}, loadError = false;
+let friend = null, channels = [], live = false, typingUntil = 0, typingSent = 0, drawn = '';
+const online = new Set();
+const messages = new Map();
+
+// ---------- small building blocks (user text is only ever added as text) ----------
+function h(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs || {})) {
+    if (key === 'onclick') node.onclick = value; else node.setAttribute(key, value);
+  }
+  node.append(...children.filter(c => c !== null && c !== undefined && c !== false));
+  return node;
+}
+function avatar(person, extra) {
+  const node = h('div', { class: 'avatar ' + (extra || '') + (online.has(person.id) ? ' on' : '') },
+    (person.display_name.trim()[0] || '?').toUpperCase());
+  if (/^[0-9a-f-]{36}\/[a-z0-9-]+\.jpg$/.test(person.avatar_path || '')) {
+    const img = h('img', { alt: '', src: SUPABASE_URL + '/storage/v1/object/public/avatars/' + person.avatar_path });
+    img.onerror = () => img.remove();
+    node.append(img);
+  }
+  return node;
+}
+const empty = (title, text) => h('div', { class: 'empty' }, h('strong', null, title), text);
+const skeleton = () => [h('div', { class: 'skel' }), h('div', { class: 'skel' })];
+const errorBox = () => h('div', { class: 'empty' }, h('strong', null, 'Could not load'), 'Check your internet connection.',
+  h('button', { class: 'btn ghost', onclick: () => refresh() }, 'Try again'));
+const fill = (id, ...nodes) => $(id).replaceChildren(...nodes);
+const when = iso => {
+  const d = new Date(iso);
+  return d.toDateString() === new Date().toDateString()
+    ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : d.toLocaleDateString([], { day: 'numeric', month: 'short' });
+};
+function button(text, kind, action) {
+  const node = h('button', { class: 'btn small ' + kind, type: 'button' }, text);
+  node.onclick = async () => { node.disabled = true; await action(); node.disabled = false; };
+  return node;
+}
+function person(p, sub, ...right) {
+  return h('div', { class: 'row' }, avatar(p),
+    h('div', { class: 'grow' }, h('strong', { class: 'line', style: 'display:block' }, p.display_name), h('div', { class: 'sub line' }, sub)),
+    ...right);
+}
+
+// ---------- navigation ----------
+const TABS = [
+  ['home', 'Home', 'M3 11l9-8 9 8M5 10v10h14V10'],
+  ['chats', 'Chats', 'M4 5h16v11H9l-5 4z'],
+  ['friends', 'Friends', 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-8 14-8 14 0M17 4a4 4 0 010 7M18 15c3 1 4 3 4 6'],
+  ['alerts', 'Notifications', 'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4'],
+  ['settings', 'Settings', 'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M8 14v6']
+];
+TABS.forEach(([id, label, path]) => {
+  const b = h('button', { 'data-go': id, type: 'button' });
+  b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${path}"/></svg><span>${label}</span>`;
+  $('nav').append(b);
+});
+function go(id) {
+  tab = id;
+  TABS.forEach(([t]) => $('tab-' + t).hidden = t !== id);
+  [...$('nav').children].forEach(b => b.classList.toggle('active', b.dataset.go === id));
+  $('scroller').scrollTop = 0;
+  say();
+  if (me) refresh();
+}
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+
+// ---------- sign up, log in, recovery code ----------
+$('switch').onclick = () => {
+  signingUp = !signingUp;
+  $('title').textContent = signingUp ? 'Create account' : 'Welcome back';
+  $('sub').textContent = signingUp ? 'No phone number or email needed.' : 'Log in with your username and password.';
+  $('nameRow').hidden = !signingUp;
+  $('submit').textContent = signingUp ? 'Create account' : 'Log in';
+  $('switch').textContent = signingUp ? 'I already have an account' : 'Create a new account';
+  $('password').autocomplete = signingUp ? 'new-password' : 'current-password';
+  say();
+};
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  say();
+  const username = $('username').value.trim().toLowerCase();
+  const password = $('password').value;
+  const name = $('name').value.trim();
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) return say('Username: 3 to 20 letters, numbers or _ (no spaces).', true);
+  if (signingUp && !name) return say('Enter a display name.', true);
+  if (signingUp && password.length < 8) return say('Password must be at least 8 characters.', true);
+  $('submit').disabled = true;
+  const { data, error } = signingUp
+    ? await db.auth.signUp({ email: emailFor(username), password, options: { data: { username, display_name: name } } })
+    : await db.auth.signInWithPassword({ email: emailFor(username), password });
+  $('submit').disabled = false;
+  if (error) {
+    if (/already registered/i.test(error.message)) return say('That username is taken.', true);
+    if (/invalid login/i.test(error.message)) return say('Wrong username or password.', true);
+    return fail(error);
+  }
+  if (!data.session) return say('Account created but not signed in. Check that "Confirm email" is off.', true);
+  $('password').value = '';
+  enter();
+};
+async function enter() {
+  show('loading');
+  // Succeeds only the first time for each account.
+  const { data: code, error } = await db.rpc('create_recovery_code');
+  if (code) {
+    $('code').textContent = code.match(/.{1,4}/g).join('-');
+    show('recovery');
+    return;
+  }
+  if (error && !/already created/i.test(error.message)) fail(error);
+  openApp();
+}
+async function copy(text, done) {
+  try { await navigator.clipboard.writeText(text); say(done); }
+  catch { say('Could not copy. Please write it down.', true); }
+}
+$('copyCode').onclick = () => copy($('code').textContent, 'Code copied.');
+$('saved').onchange = () => $('continue').disabled = !$('saved').checked;
+$('continue').onclick = () => { $('code').textContent = ''; $('saved').checked = false; $('continue').disabled = true; openApp(); };
+addEventListener('beforeunload', e => { if (!$('recovery').hidden) e.preventDefault(); });
+
+// ---------- profile ----------
+async function loadProfile() {
+  const { data, error } = await db.from('profiles').select('id, username, display_name, app_number, avatar_path').single();
+  if (error) throw error;
+  profile = data;
+  const mine = { ...data, id: null };
+  fill('homeAvatar', avatar(mine));
+  fill('myAvatar', avatar(mine, 'xl'));
+  $('hello').textContent = 'Hi, ' + data.display_name;
+  $('handle').textContent = $('myUsername').textContent = '@' + data.username;
+  $('number').textContent = $('myNumber').textContent = pretty(data.app_number);
+  $('newName').value = data.display_name;
+  $('removePhoto').hidden = !data.avatar_path;
+}
+async function openApp() {
+  const turn = ++epoch;
+  show('loading');
+  const { data } = await db.auth.getSession();
+  if (turn !== epoch) return;
+  if (!data.session) return show('auth');
+  me = data.session.user.id;
+  try { await loadProfile(); }
+  catch (error) {
+    show('auth');
+    return fail(error);
+  }
+  if (turn !== epoch) return;
+  show('main');
+  go('home');
+  connect(data.session.access_token);
+  beat();
+}
+$('copyNumber').onclick = () => copy(pretty(profile.app_number), 'Number copied.');
+$('share').onclick = async () => {
+  const text = 'Add me on Chat App. My number is ' + pretty(profile.app_number);
+  if (!navigator.share) return copy(text, 'Copied.');
+  try { await navigator.share({ text }); } catch {}
+};
+async function saveProfile(changes, done) {
+  const { error } = await db.from('profiles').update(changes).eq('id', me);
+  if (error) { fail(error); return false; }
+  await loadProfile().catch(fail);
+  say(done);
+  return true;
+}
+$('saveName').onclick = () => {
+  const display_name = $('newName').value.trim();
+  if (!display_name) return say('Enter a display name.', true);
+  saveProfile({ display_name }, 'Name saved.');
+};
+// Crops the picture to a small square before uploading, to save data and storage.
+async function squarePhoto(file) {
+  const picture = await createImageBitmap(file);
+  const side = Math.min(picture.width, picture.height);
+  const canvas = h('canvas', { width: 320, height: 320 });
+  canvas.getContext('2d').drawImage(picture, (picture.width - side) / 2, (picture.height - side) / 2, side, side, 0, 0, 320, 320);
+  return new Promise((ok, no) => canvas.toBlob(b => b ? ok(b) : no(new Error('empty')), 'image/jpeg', 0.85));
+}
+$('pickPhoto').onclick = () => $('photoFile').click();
+$('photoFile').onchange = async () => {
+  const file = $('photoFile').files[0];
+  $('photoFile').value = '';
+  if (!file) return;
+  $('pickPhoto').disabled = true;
+  say('Uploading photo...');
+  try {
+    const path = me + '/' + Date.now() + '.jpg';
+    const old = profile.avatar_path;
+    const { error } = await db.storage.from('avatars').upload(path, await squarePhoto(file), { contentType: 'image/jpeg' });
+    if (error) throw error;
+    if (await saveProfile({ avatar_path: path }, 'Photo updated.') && old) await db.storage.from('avatars').remove([old]);
+  } catch (error) {
+    say('Photo was not uploaded. ' + (error.message || ''), true);
+  }
+  $('pickPhoto').disabled = false;
+};
+$('removePhoto').onclick = async () => {
+  const old = profile.avatar_path;
+  if (old && await saveProfile({ avatar_path: null }, 'Photo removed.')) await db.storage.from('avatars').remove([old]);
+};
+async function signedOut() {
+  epoch++;
+  channels.forEach(c => db.removeChannel(c));
+  channels = [];
+  me = profile = friends = recent = friend = null;
+  unread = {};
+  live = false;
+  online.clear();
+  messages.clear();
+  ['found', 'friendList', 'requestList', 'sentList', 'chatList', 'recentList', 'onlineList', 'alertList', 'thread'].forEach(id => fill(id));
+  ['findNum', 'chatFilter', 'friendFilter', 'text'].forEach(id => $(id).value = '');
+  $('chat').hidden = true;
+  say();
+  show('auth');
+}
+$('logout').onclick = async () => {
+  $('logout').disabled = true;
+  await db.rpc('go_offline');
+  await db.auth.signOut();
+  $('logout').disabled = false;
+  signedOut();
+};
+db.auth.onAuthStateChange(event => { if (event === 'SIGNED_OUT' && me) setTimeout(signedOut); });
+
+// ---------- friends, chat list, notifications ----------
+let refreshing = 0;
+async function refresh() {
+  if (!me) return;
+  const turn = ++refreshing, session = epoch;
+  render();
+  const [f, m, u] = await Promise.all([
+    db.rpc('my_friends'),
+    db.from('messages').select('*').order('id', { ascending: false }).limit(300),
+    db.from('messages').select('sender').eq('recipient', me).is('read_at', null).limit(500)
+  ]);
+  if (turn !== refreshing || session !== epoch) return;
+  loadError = !!(f.error || m.error || u.error);
+  if (!f.error) friends = f.data;
+  if (!m.error) recent = m.data;
+  if (!u.error) { unread = {}; u.data.forEach(x => unread[x.sender] = (unread[x.sender] || 0) + 1); }
+  render();
+  checkOnline();
+}
+async function checkOnline() {
+  if (!me || !friends || document.hidden) return;
+  const session = epoch;
+  const list = friends.filter(p => p.status === 'friend');
+  const answers = await Promise.all(list.map(p => db.rpc('is_online', { friend_id: p.id })));
+  if (session !== epoch) return;
+  list.forEach((p, i) => answers[i].data === true ? online.add(p.id) : online.delete(p.id));
+  render();
+  header();
+}
+function conversations() {
+  return friends.filter(p => p.status === 'friend').map(p => {
+    const last = (recent || []).find(m => m.sender === p.id || m.recipient === p.id);
+    return { p, last };
+  }).sort((a, b) => (b.last ? b.last.id : 0) - (a.last ? a.last.id : 0));
+}
+function chatRow({ p, last }) {
+  const preview = last ? (last.sender === me ? 'You: ' : '') + last.body : 'Tap to say hello';
+  const row = person(p, preview,
+    h('div', { style: 'display:flex;flex-direction:column;align-items:flex-end;gap:4px' },
+      h('span', { class: 'sub' }, last ? when(last.created_at) : ''),
+      unread[p.id] ? h('span', { class: 'badge' }, String(unread[p.id])) : null));
+  row.setAttribute('role', 'button');
+  row.tabIndex = 0;
+  row.style.cursor = 'pointer';
+  row.onclick = () => openChat(p);
+  row.onkeydown = e => { if (e.key === 'Enter') openChat(p); };
+  return row;
+}
+async function answer(id, accept) {
+  const { error } = await db.rpc('answer_friend_request', { from_id: id, accept });
+  if (error) return fail(error);
+  say(accept ? 'Friend added.' : 'Request declined.');
+  await refresh();
+}
+const requestRow = p => h('div', null, person(p, pretty(p.app_number)),
+  h('div', { class: 'two', style: 'margin:0 0 12px' },
+    button('Accept', '', () => answer(p.id, true)), button('Decline', 'ghost', () => answer(p.id, false))));
+
+function badge(tabId, count) {
+  const b = $('nav').querySelector(`[data-go="${tabId}"]`);
+  const old = b.querySelector('.badge');
+  if (old) old.remove();
+  if (count) b.append(h('span', { class: 'badge' }, count > 99 ? '99+' : String(count)));
+}
+function render() {
+  if (!friends || !recent) {
+    const state = () => loadError ? [errorBox()] : skeleton();
+    ['onlineList', 'recentList', 'chatList', 'friendList', 'alertList'].forEach(id => fill(id, ...state()));
+    return;
+  }
+  const accepted = friends.filter(p => p.status === 'friend');
+  const incoming = friends.filter(p => p.status === 'incoming');
+  const sent = friends.filter(p => p.status === 'sent');
+  const chats = conversations();
+  const noFriends = () => empty('No friends yet', 'Add someone with their number in the Friends tab.');
+
+  const here = accepted.filter(p => online.has(p.id));
+  fill('onlineList', here.length
+    ? h('div', { class: 'strip' }, ...here.map(p => h('button', { type: 'button', onclick: () => openChat(p) }, avatar(p), h('span', { class: 'line' }, p.display_name))))
+    : h('div', { class: 'sub' }, 'No friends are online right now.'));
+  const started = chats.filter(c => c.last).slice(0, 3);
+  fill('recentList', ...(started.length ? started.map(chatRow) : [empty('No messages yet', 'Your latest chats will appear here.')]));
+
+  const q = $('chatFilter').value.trim().toLowerCase();
+  const matches = chats.filter(c => c.p.display_name.toLowerCase().includes(q));
+  fill('chatList', ...(matches.length ? matches.map(chatRow) : [accepted.length ? empty('No match', 'Try another name.') : noFriends()]));
+
+  fill('requestList', ...(incoming.length ? [h('h2', null, 'Friend requests'), ...incoming.map(requestRow)] : []));
+  const fq = $('friendFilter').value.trim().toLowerCase();
+  const digits = fq.replace(/\s/g, '');
+  const shown = accepted.filter(p => p.display_name.toLowerCase().includes(fq) || p.app_number.includes(digits));
+  fill('friendList', ...(shown.length
+    ? shown.map(p => person(p, pretty(p.app_number), button('Message', '', () => openChat(p))))
+    : [accepted.length ? empty('No match', 'Try another name or number.') : noFriends()]));
+  fill('sentList', ...(sent.length ? [h('h2', null, 'Waiting for reply'), ...sent.map(p => person(p, pretty(p.app_number)))] : []));
+
+  const news = chats.filter(c => unread[c.p.id]);
+  fill('alertList',
+    ...(incoming.length ? [h('h2', null, 'Friend requests'), ...incoming.map(requestRow)] : []),
+    ...(news.length ? [h('h2', null, 'Unread messages'), ...news.map(chatRow)] : []),
+    ...(!incoming.length && !news.length ? [empty('All caught up', 'New requests and unread messages appear here.')] : []));
+
+  badge('chats', Object.values(unread).reduce((a, b) => a + b, 0));
+  badge('alerts', incoming.length + news.length);
+  badge('friends', incoming.length);
+}
+$('chatFilter').oninput = $('friendFilter').oninput = () => render();
+
+const results = {
+  sent: 'Friend request sent.',
+  pending: 'You already sent a request.',
+  friends: 'You are already friends.',
+  accepted: 'You are now friends.',
+  self: 'That is your own number.',
+  not_found: 'No user has that number.'
+};
+$('findForm').onsubmit = async e => {
+  e.preventDefault();
+  say();
+  fill('found');
+  const num = $('findNum').value.replace(/\D/g, '');
+  if (num.length !== 10) return say('Enter the full 10-digit number.', true);
+  $('findBtn').disabled = true;
+  const { data, error } = await db.rpc('find_by_number', { num });
+  $('findBtn').disabled = false;
+  if (error) return fail(error);
+  if (!data.length) return say(results.not_found, true);
+  fill('found', person(data[0], pretty(data[0].app_number), button('Add friend', '', async () => {
+    const reply = await db.rpc('send_friend_request', { num });
+    if (reply.error) return fail(reply.error);
+    say(results[reply.data]);
+    fill('found');
+    await refresh();
+  })));
+};
+
+// ---------- chat ----------
+function header() {
+  if (!friend) return;
+  const typing = Date.now() < typingUntil;
+  $('chatState').textContent = !navigator.onLine ? 'Waiting for network' : typing ? 'typing...'
+    : online.has(friend.id) ? 'Online' : live ? 'Offline' : 'Connecting...';
+  fill('chatAvatar', avatar(friend));
+}
+function draw(toBottom) {
+  if (!friend) return;
+  const thread = $('thread');
+  const atBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 80;
+  const rows = [...messages.values()]
+    .filter(m => (m.sender === me ? m.recipient : m.sender) === friend.id)
+    .sort((a, b) => (a.id || Infinity) - (b.id || Infinity));
+  const signature = friend.id + rows.map(m => [m.client_id, m.id, !!m.delivered_at, !!m.read_at, !!m.failed].join()).join('|');
+  if (signature === drawn && !toBottom) return;
+  drawn = signature;
+  let day = '';
+  const nodes = [];
+  rows.forEach(m => {
+    const date = new Date(m.created_at);
+    if (date.toDateString() !== day) {
+      day = date.toDateString();
+      nodes.push(h('div', { class: 'day' }, date.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })));
+    }
+    const mine = m.sender === me;
+    const meta = h('small', null, date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    if (mine) {
+      meta.append(h('span', { class: m.read_at ? 'read' : '' },
+        m.failed ? '  Not sent. Tap to retry' : !m.id ? '  Sending' : m.read_at ? '  ✓✓ Read' : m.delivered_at ? '  ✓✓ Delivered' : '  ✓ Sent'));
+    }
+    const bubble = h('div', { class: 'bubble' + (mine ? ' mine' : '') + (m.failed ? ' failed' : '') }, m.body, meta);
+    if (m.failed) bubble.onclick = () => deliver(m);
+    nodes.push(bubble);
+  });
+  thread.replaceChildren(...(nodes.length ? nodes : [empty('Say hello', 'Send your first message to ' + friend.display_name + '.')]));
+  if (toBottom || atBottom) thread.scrollTop = thread.scrollHeight;
+}
+function keep(m) {
+  const key = m.client_id + m.sender;
+  const old = messages.get(key) || {};
+  messages.set(key, { ...old, ...m, failed: false, delivered_at: m.delivered_at || old.delivered_at, read_at: m.read_at || old.read_at });
+}
+async function markRead() {
+  if (!friend || document.hidden) return;
+  const who = friend.id;
+  if ([...messages.values()].some(m => m.sender === who && !m.read_at)) {
+    const { error } = await db.rpc('mark_read', { from_id: who });
+    if (!error) delete unread[who];
+  }
+}
+async function sync() {
+  const who = friend;
+  if (!who) return;
+  const { data, error } = await db.from('messages').select('*')
+    .or(`and(sender.eq.${me},recipient.eq.${who.id}),and(sender.eq.${who.id},recipient.eq.${me})`)
+    .order('id', { ascending: false }).limit(100);
+  if (friend !== who) return;
+  if (error) {
+    if (!drawn) fill('thread', empty('Could not load messages', 'Check your internet. We will keep trying.'));
+    return;
+  }
+  data.forEach(keep);
+  draw();
+  header();
+  await markRead();
+}
+async function deliver(m) {
+  m.failed = false;
+  draw(true);
+  const { data, error } = await db.rpc('send_message', { to_id: m.recipient, body: m.body, client_id: m.client_id });
+  if (!me) return;
+  if (error) m.failed = true; else keep(data);
+  draw(true);
+}
+$('sendForm').onsubmit = e => {
+  e.preventDefault();
+  const body = $('text').value.trim();
+  $('text').focus();
+  if (!body || !friend) return;
+  $('text').value = '';
+  const m = { sender: me, recipient: friend.id, body, client_id: crypto.randomUUID(), created_at: new Date().toISOString() };
+  messages.set(m.client_id + me, m);
+  deliver(m);
+};
+$('text').oninput = () => {
+  if (!friend || !$('text').value || Date.now() - typingSent < 2000) return;
+  typingSent = Date.now();
+  db.rpc('set_typing', { to_id: friend.id }).then();
+};
+function openChat(p) {
+  friend = p;
+  typingUntil = 0;
+  drawn = '';
+  say();
+  $('chatName').textContent = p.display_name;
+  $('text').value = '';
+  fill('thread', ...skeleton());
+  $('chat').hidden = false;
+  history.pushState({ chat: true }, '');
+  header();
+  if ([...messages.values()].some(m => m.sender === p.id || m.recipient === p.id)) draw(true);
+  sync().then(() => { $('thread').scrollTop = $('thread').scrollHeight; });
+  checkOnline();
+}
+$('back').onclick = () => history.back();
+addEventListener('popstate', () => {
+  if ($('chat').hidden) return;
+  friend = null;
+  $('chat').hidden = true;
+  refresh();
+});
+
+// ---------- live connection ----------
+function connect(token) {
+  db.realtime.setAuth(token);
+  const messageChannel = db.channel('my-messages')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, change => {
+      const m = change.new;
+      if (!m || !m.client_id) return;
+      keep(m);
+      if (m.sender === (friend && friend.id)) typingUntil = 0;
+      draw();
+      header();
+      if (change.eventType === 'INSERT' && m.recipient === me) db.rpc('mark_delivered').then(markRead).then(refresh);
+      else if (change.eventType === 'INSERT') refresh();
+    })
+    .subscribe(status => {
+      live = status === 'SUBSCRIBED';
+      header();
+      if (live) sync();
+    });
+  const typingChannel = db.channel('typing-to-me')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'typing' }, change => {
+      if (!friend || change.new.sender !== friend.id) return;
+      typingUntil = Date.now() + 4000;
+      header();
+      setTimeout(header, 4100);
+    })
+    .subscribe();
+  channels = [messageChannel, typingChannel];
+  db.rpc('mark_delivered').then();
+}
+function beat() { if (me && !document.hidden) db.rpc('heartbeat').then(); }
+function catchUp() {
+  if (!me || document.hidden) return;
+  db.rpc('mark_delivered').then(() => { sync(); if (!friend) refresh(); });
+}
+setInterval(beat, 20000);
+setInterval(catchUp, 10000); // backup in case the live connection drops
+setInterval(() => { if (friend) checkOnline(); }, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { beat(); catchUp(); } });
+const network = () => { $('offline').hidden = navigator.onLine; header(); if (navigator.onLine) catchUp(); };
+addEventListener('online', network);
+addEventListener('offline', network);
+$('offline').hidden = navigator.onLine;
+
+db.auth.getSession().then(({ data }) => { if (data.session) enter(); else show('auth'); });
+</script>
+</body>
+</html>
