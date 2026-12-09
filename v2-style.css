@@ -1,0 +1,36 @@
+/* ZOLVIA v2: voice notes, message box, settings */
+#sendForm{align-items:center;gap:6px;padding-left:8px;padding-right:8px;position:relative}
+#sendForm .round{width:42px;height:42px;flex:none}
+#sendForm .input{min-width:0;min-height:44px}
+#sendForm .round.soft{font-size:20px;line-height:1}
+#micBtn{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#micBtn svg{fill:none}
+#micBtn.live{background:#ff2d55;transform:scale(1.35);box-shadow:0 0 0 8px #ff2d5533}
+#recBar{flex:1;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:24px;background:var(--soft);font-weight:700}
+#recBar.cancel{background:#4a1220;color:#ffd5dc}
+.rec-dot{width:11px;height:11px;border-radius:50%;background:#ff2d55;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.rec-hint{margin-left:auto;font-size:12px;font-weight:500;color:var(--muted)}
+#recBar.cancel .rec-hint{color:#ffd5dc}
+#emojiPanel{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:8px;background:var(--card);border-top:1px solid var(--line);max-height:170px;overflow-y:auto}
+#emojiPanel button{font-size:24px;padding:5px 0;border-radius:10px}
+#emojiPanel button:active{background:var(--soft)}
+#blockedNote{margin:0;border-radius:0;text-align:center}
+.vn{display:flex;align-items:center;gap:10px;min-width:190px}
+.vn-play{flex:none;width:38px;height:38px;border-radius:50%;background:#ffffff26;font-weight:800;font-size:14px}
+.vn-bar{flex:1;height:5px;border-radius:3px;background:#ffffff33;overflow:hidden}
+.vn-bar i{display:block;height:100%;width:0;background:#fff}
+.vn-time{font-size:12px;opacity:.85;min-width:34px;text-align:right}
+select.input{appearance:none;background:var(--bg)}
+.menu .panel .switch:first-child{margin-top:0}
+.menu .panel .note{margin-bottom:10px}
+.menu .panel .row{background:var(--soft)}
+#bgChips,#sizeChips{flex-wrap:wrap;margin:8px 0 0}
+#bgChips button,#sizeChips button{flex:none}
+#rcBox{margin-top:12px}
+#chat[data-bg="1"]{background:#000}
+#chat[data-bg="2"]{background:radial-gradient(circle at 80% 10%,#4a1090,#12062a 55%,#07040f)}
+#chat[data-bg="3"]{background:linear-gradient(#0b1230,#07040f)}
+#chat[data-size="s"] .bubble{font-size:13px}
+#chat[data-size="l"] .bubble{font-size:18px}
+@media (max-width:340px){#sendForm .round{width:38px;height:38px}#sendForm{gap:4px}}
