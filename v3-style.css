@@ -1,0 +1,20 @@
+/* ZOLVIA v3: voice calls */
+#callScreen{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12vh 20px calc(8vh + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 20%,#4a1090,#12062a 60%,#07040f);text-align:center;animation:in .2s ease}
+#callScreen .avatar.xl{width:140px;height:140px;font-size:56px;box-shadow:0 0 0 10px #ffffff10,0 0 60px #8a1cff88}
+#callScreen .avatar.on::after{display:none}
+#callName{margin-top:22px;font-size:28px;overflow-wrap:anywhere}
+#callState{color:#d9c4ff;margin-top:6px}
+#callTime{font:700 22px ui-monospace,monospace;margin-top:6px;min-height:30px}
+.call-actions{display:flex;justify-content:center;gap:26px;flex-wrap:wrap}
+.call-btn{width:68px;height:68px;border-radius:50%;background:#ffffff1f;font-size:28px;display:grid;place-items:center}
+.call-btn.on{background:#fff;color:#000}
+.call-btn.red{background:#ff2d55}
+.call-btn.green{background:#19c25b}
+.call-btn.red svg,.call-btn.green svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.call-btn.red svg{transform:rotate(135deg)}
+.call-label{display:block;font-size:12px;margin-top:6px;color:var(--muted)}
+.call-ico{font-size:22px;font-weight:800;color:#19e36b}
+.call-ico.missed,.bad{color:#ff5d7a}
+#chat header .round#callBtn{background:var(--soft)}
+#chat header .round#callBtn svg{fill:none}
+#callScreen:not([hidden]) ~ #toast{bottom:auto;top:16px}
