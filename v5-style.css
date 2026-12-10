@@ -1,0 +1,31 @@
+/* ZOLVIA v5: new message box, message menu, edit bar */
+#sendForm{align-items:flex-end;gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+#pill{flex:1;min-width:0;display:flex;align-items:flex-end;gap:0;background:var(--soft);border:1px solid var(--line);border-radius:26px;padding:3px 4px}
+#pill:focus-within{border-color:var(--violet)}
+#pill .pill-btn{width:40px;height:40px;flex:none;border-radius:50%;background:transparent;color:var(--muted);display:grid;place-items:center;font-size:21px;line-height:1}
+#pill .pill-btn[hidden]{display:none}
+#pill .pill-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#pill .pill-btn:active{background:#ffffff14}
+#pill #text{flex:1;min-width:0;width:auto;margin:0;border:0;outline:0;box-shadow:none;background:transparent;border-radius:0;resize:none;padding:10px 4px;min-height:40px;max-height:40vh;line-height:1.35;font-family:inherit;overflow-y:hidden;display:block}
+#pill #text[hidden]{display:none}
+#pill #recBar{background:transparent;min-height:40px}
+#sendForm #micBtn,#sendForm #sendBtn{width:46px;height:46px;flex:none}
+#sendForm #sendBtn[hidden],#sendForm #micBtn[hidden]{display:none}
+#editBar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--card);border-top:1px solid var(--line);border-left:3px solid var(--violet)}
+#editBar[hidden]{display:none}
+#editBar .grow{min-width:0}
+#editBar strong{display:block;font-size:13px}
+#editBar span.line{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#editBar button{width:34px;height:34px;border-radius:50%;background:var(--soft);font-size:15px}
+#thread .bubble{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.bubble.deleted{font-style:italic;opacity:.7;background:var(--soft)!important;border:1px dashed var(--line)}
+.bubble .edited{font-size:11px;opacity:.7;margin-right:4px}
+.msgmenu .quote{padding:10px 12px;border-radius:14px;background:var(--soft);margin-bottom:12px;font-size:14px;color:var(--muted);max-height:70px;overflow:hidden;overflow-wrap:anywhere}
+.msgmenu .act{display:flex;align-items:center;gap:14px;width:100%;padding:14px 8px;font-size:16px;font-weight:600;text-align:left;border-bottom:1px solid var(--line)}
+.msgmenu .act:last-of-type{border-bottom:0}
+.msgmenu .act.red{color:#ff6b86}
+.msgmenu .act span.i{width:26px;text-align:center;font-size:20px}
+.msgmenu .opt{display:block;width:100%;padding:16px 8px;text-align:right;font-size:17px;font-weight:700;color:#c9a6ff}
+.msgmenu .opt.red{color:#ff6b86}
+.msgmenu h2{margin:0 0 4px}
+@media (max-width:360px){#pill .pill-btn{width:36px}#sendForm #micBtn,#sendForm #sendBtn{width:42px;height:42px}}
