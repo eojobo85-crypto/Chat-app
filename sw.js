@@ -1,4 +1,5 @@
-// ZOLVIA service worker: lets the phone install the app. Always asks the internet first, so updates show at once.
+
+ZOLVIA service worker: lets the phone install the app. Always asks the internet first, so updates show at once.
 const CACHE = 'zolvia-shell-1';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
