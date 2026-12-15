@@ -68,3 +68,7 @@ if ('serviceWorker' in navigator) {
 
 // the app may already have started the slow way before this file loaded: switch to the fast way now
 if (!me && savedUser() && readSnap(savedUser())) openApp();
+
+// load the languages add-on (v9-i18n.js) after this file
+{ const s = document.createElement('script'); s.src = 'v9-i18n.js'; s.async = false; document.body.append(s); }
+      
