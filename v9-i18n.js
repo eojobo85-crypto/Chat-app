@@ -1,3 +1,4 @@
+//////////////////////////////////////////////////////////////////
 // ---------- ZOLVIA v9: languages (English, Francais, Espanol, Portugues, Arabic) and an optional country ----------
 (() => {
   const LANGS = { en: 'English', fr: 'Français', es: 'Español', pt: 'Português', ar: 'العربية' };
@@ -60,6 +61,7 @@
   signedOut = () => { signedOutBeforeI18n(); countryReady = false; countryRow.hidden = true; myCountry.textContent = ''; };
   if (me) loadCountry();
 
+  loadScript('v10-buy.js');
   // ----- translating everything on screen -----
   document.documentElement.lang = lang;
   if (lang === 'en') return;
@@ -71,12 +73,14 @@
   document.head.append(style);
   if (lang === 'ar') root.dir = 'rtl';
 
-  Promise.all([loadScript('l-en.js'), loadScript('l-' + lang + '.js')]).then(() => {
+  Promise.all([loadScript('l-en.js'), loadScript('l-' + lang + '.js'), loadScript('l-pay.js')]).then(() => {
     const EN = (window.ZL && ZL.en) || [], TO = (window.ZL && ZL[lang]) || [];
     if (!EN.length || EN.length !== TO.length) { root.style.visibility = ''; return; }
     const exact = new Map(), prefixes = [];
     EN.forEach((k, i) => { if (/ $/.test(k)) { if (k.trim().length > 2) prefixes.push([k, TO[i]]); } else exact.set(k, TO[i].trim()); });
     prefixes.sort((a, b) => b[0].length - a[0].length);
+    const extra = (window.ZL_EXTRA && ZL_EXTRA[lang]) || {};
+    for (const k in extra) exact.set(k, extra[k]);
     const PREVIEW_OK = new Set(['Tap to say hello', 'typing...']);
     const SKIP = 'script,style,textarea,.avatar,[data-no-i18n],.row strong';
     const orig = new WeakMap(), lastText = new WeakMap();
