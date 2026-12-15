@@ -113,4 +113,6 @@
   const signedOutBeforeBuy = signedOut;
   signedOut = () => { signedOutBeforeBuy(); packs = []; purchases = []; payState = 'unknown'; };
   if (me) { loadBuy(); setTimeout(comingBack, 600); }
+  // the new layout (header, tabs, bottom bar) is loaded after this file
+  { const t = document.createElement('script'); t.src = 'v11-layout.js'; t.async = false; document.body.append(t); }
 })();
