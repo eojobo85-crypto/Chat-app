@@ -43,8 +43,9 @@
 .zv-gate{position:absolute;left:10px;right:10px;bottom:74px;display:flex;align-items:center;gap:10px;padding:10px 12px;background:#150d2b;border:1px solid #3a2478;border-radius:18px;z-index:19}
 .zv-gate .zi{color:#b88cff}.zv-gate .grow{min-width:0}.zv-gate strong{display:block;font-size:13px;line-height:1.25}.zv-gate small{color:var(--muted);font-size:12px}
 .zv-gate .btn{width:auto!important;margin:0!important;padding:9px 12px!important;font-size:13px!important;flex:none;white-space:nowrap}.zv-gate strong{font-size:12.500px}
-nav [data-go=chats] .badge{display:none}
 nav button svg[data-dots]{stroke-width:4}
+.zv-markall{display:block;margin:-4px 0 8px auto;color:#c9a6ff;font-weight:700;font-size:13px;padding:4px 6px}.zv-markall[hidden]{display:none}
+.zv-pull{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:16px;background:#2b1a5c;color:#fff;font-size:13px;z-index:30}
 `;
   document.head.append(css);
 
@@ -160,5 +161,59 @@ nav button svg[data-dots]{stroke-width:4}
   render = () => { renderBeforeLayout(); paintHead(); };
   const connectBeforeLayout = connect;
   connect = token => { connectBeforeLayout(token); loadAccess(); };
+
+  // ----- small things: hold a chat for options, mark all as read, pull down to refresh -----
+  const readOne = id => db.rpc('mark_read', { from_id: id });
+  function holdMenu(p) {
+    const act = (label, fn) => h('button', { class: 'btn ghost', type: 'button', onclick: async () => { closeSheet(); await fn(); } }, label);
+    const list = [
+      act(pinned().has(p.id) ? 'Unpin Chat' : 'Pin Chat', () => { const v = flip('pinnedChats', p.id); render(); say(v ? 'Chat pinned to the top.' : 'Chat unpinned.'); }),
+      act(muted().has(p.id) ? 'Unmute Notifications' : 'Mute Notifications', () => { const v = flip('mutedChats', p.id); say(v ? 'Chat muted.' : 'Chat unmuted.'); })
+    ];
+    if (unread[p.id]) list.push(act('Mark as read', async () => { await readOne(p.id); await refresh(); say('Chat marked as read.'); }));
+    list.push(act('View Profile', () => openPerson(p)));
+    openSheet(h('h2', { style: 'margin-top:0' }, p.display_name), ...list);
+  }
+  const chatRowBeforeSmall = chatRow;
+  chatRow = c => {
+    const row = chatRowBeforeSmall(c);
+    let t = null, held = false, x0 = 0, y0 = 0;
+    const stop = () => { clearTimeout(t); t = null; };
+    row.addEventListener('pointerdown', e => { held = false; x0 = e.clientX; y0 = e.clientY; stop(); t = setTimeout(() => { held = true; holdMenu(c.p); }, 450); });
+    row.addEventListener('pointermove', e => { if (t && (Math.abs(e.clientX - x0) > 8 || Math.abs(e.clientY - y0) > 8)) stop(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => row.addEventListener(k, stop));
+    row.addEventListener('contextmenu', e => { e.preventDefault(); stop(); if (!held) { held = true; holdMenu(c.p); } });
+    row.addEventListener('click', e => { if (held) { held = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    return row;
+  };
+  const markAll = h('button', { type: 'button', class: 'zv-markall', hidden: true }, '✓ Mark all as read');
+  markAll.onclick = async () => {
+    markAll.disabled = true;
+    await Promise.all(Object.keys(unread).map(readOne));
+    await refresh();
+    markAll.disabled = false;
+    say('All chats marked as read.');
+  };
+  document.querySelector('#tab-chats .chips').after(markAll);
+  const renderBeforeSmall = render;
+  render = () => { renderBeforeSmall(); markAll.hidden = !Object.keys(unread).length; };
+  const pull = h('div', { class: 'zv-pull', hidden: true }, 'Refreshing...');
+  $('shell').append(pull);
+  const sc = $('scroller');
+  let py = null, dy = 0, refreshing = false;
+  sc.addEventListener('touchstart', e => { py = sc.scrollTop === 0 && PILL_PAGES.includes(tab) ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  sc.addEventListener('touchmove', e => {
+    if (py === null) return;
+    dy = e.touches[0].clientY - py;
+    if (dy > 60) { pull.textContent = '↓'; pull.hidden = false; } else if (!refreshing) pull.hidden = true;
+  }, { passive: true });
+  sc.addEventListener('touchend', async () => {
+    if (py !== null && dy > 90 && !refreshing) {
+      refreshing = true; pull.textContent = 'Refreshing...'; pull.hidden = false;
+      try { await Promise.all([refresh(), tab === 'calls' && typeof loadCalls === 'function' ? loadCalls() : 0]); } catch {}
+      refreshing = false; pull.hidden = true;
+    } else if (!refreshing) pull.hidden = true;
+    py = null; dy = 0;
+  });
   if (me) { loadAccess(); if (tab === 'home') showPage('chats'); else showPage(tab); }
 })();
