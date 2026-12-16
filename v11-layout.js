@@ -48,6 +48,7 @@ nav button svg[data-dots]{stroke-width:4}
 .zv-pull{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:16px;background:#2b1a5c;color:#fff;font-size:13px;z-index:30}
 `;
   document.head.append(css);
+  { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'v12-glow.css'; document.head.append(l); }
 
   // ----- bottom bar: Home, Explore, Gifts, Wallet, More -----
   const NAV = [['chats', 'Home', P.home], ['friends', 'Explore', P.explore], ['gifts', 'Gifts', P.gift], ['mygifts', 'Wallet', P.wallet], ['more', 'More', P.more]];
@@ -116,7 +117,7 @@ nav button svg[data-dots]{stroke-width:4}
     accessReady = !error; requested = !error && data === true; paintReq();
   }
   const closeMenu = () => { menuOpen = false; menu.hidden = gate.hidden = true; fab.classList.remove('up'); fab.style.bottom = ''; };
-  fab.onclick = e => { e.stopPropagation(); menuOpen = !menuOpen; menu.hidden = gate.hidden = !menuOpen; fab.classList.toggle('up', menuOpen); if (menuOpen) { const up = gate.offsetHeight + 86; menu.style.bottom = up + 'px'; fab.style.bottom = (up - 4) + 'px'; loadAccess(); } else fab.style.bottom = ''; };
+  fab.onclick = e => { e.stopPropagation(); menuOpen = !menuOpen; menu.hidden = gate.hidden = !menuOpen; fab.classList.toggle('up', menuOpen); if (menuOpen) { const up = gate.offsetHeight + 102; menu.style.bottom = up + 'px'; fab.style.bottom = (up - 4) + 'px'; loadAccess(); } else fab.style.bottom = ''; };
   req.onclick = async () => {
     req.disabled = true;
     const { error } = await db.rpc('request_access');
