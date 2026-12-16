@@ -1,0 +1,25 @@
+/* ZOLVIA v12: glow look (cards, floating bar, wave) */
+#shell{background:
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%236a1be0' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%23b027f5' stop-opacity='.15'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 120C90 40 170 150 260 120S380 40 400 70V260H0Z' fill='url(%23a)'/%3E%3Cpath d='M0 170C100 110 180 200 280 165S380 120 400 140V260H0Z' fill='%234a12a8' fill-opacity='.55'/%3E%3C/svg%3E") bottom/100% 42% no-repeat}
+.zv-pills button{border-color:#4a2d96;box-shadow:0 0 0 1px #2a1760 inset,0 2px 10px #5a1fd033;background:linear-gradient(180deg,#1b1038,#12092a)}
+.zv-pills button.on{background:linear-gradient(180deg,#8a3dff,#5a1fd0);border-color:#c18bff;box-shadow:0 0 18px #a15cff99,0 0 0 1px #d8b4ff55 inset}
+.zv-pills .n{background:#fff;color:#5a1fd0}
+#tab-chats .chips button{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;border-radius:22px;background:linear-gradient(180deg,#1b1038,#12092a);border:1px solid #2f1d66;font-size:15px}
+#tab-chats .chips button.active{background:linear-gradient(180deg,#9b3dff,#6a1fe6);border-color:#c18bff;box-shadow:0 0 18px #a15cff88}
+#tab-chats .chips button::before{content:'';width:13px;height:13px;border-radius:50%;flex:none}
+#allChats::before{border-radius:3px!important;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Crect x='0' y='0' width='6' height='6' rx='1.500'/%3E%3Crect x='8' y='0' width='6' height='6' rx='1.500'/%3E%3Crect x='0' y='8' width='6' height='6' rx='1.500'/%3E%3Crect x='8' y='8' width='6' height='6' rx='1.500'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Crect x='0' y='0' width='6' height='6' rx='1.500'/%3E%3Crect x='8' y='0' width='6' height='6' rx='1.500'/%3E%3Crect x='0' y='8' width='6' height='6' rx='1.500'/%3E%3Crect x='8' y='8' width='6' height='6' rx='1.500'/%3E%3C/svg%3E") center/contain no-repeat}
+#onlineChats::before{background:#19e36b;box-shadow:0 0 8px #19e36b}
+#unreadChats::before{background:#b45cff;box-shadow:0 0 8px #b45cff}
+#chatList .row{background:linear-gradient(135deg,#1a0f38,#140a2c);border:1px solid #3b2380;border-radius:24px;box-shadow:0 0 16px #6a1fe633,0 0 0 1px #ffffff08 inset;padding:14px 38px 14px 14px;position:relative}
+#chatList .row::after{content:'';position:absolute;right:14px;top:50%;width:9px;height:9px;border-top:2.500px solid #b45cff;border-right:2.500px solid #b45cff;transform:translateY(-50%) rotate(45deg)}
+#chatList .row .avatar{width:56px;height:56px}
+nav{margin:0 12px calc(12px + env(safe-area-inset-bottom));padding:6px 4px;border-radius:28px;background:linear-gradient(180deg,#1a0f38cc,#0f0724f0);border:1px solid #5a34c8;box-shadow:0 0 22px #7a2fff66,0 8px 24px #000a;backdrop-filter:blur(10px)}
+nav button.active{position:relative}
+nav button.active::after{content:'';position:absolute;bottom:-1px;left:25%;right:25%;height:3px;border-radius:3px;background:#b45cff;box-shadow:0 0 10px #b45cff}
+nav button.active svg{filter:drop-shadow(0 0 6px #b45cff)}
+.zv-fab{bottom:108px;width:60px;height:60px;box-shadow:0 0 0 6px #7a1fff33,0 0 0 7px #b45cff66,0 8px 28px #8a3dffaa}
+.zv-fab.up{bottom:174px}
+.zv-menu{bottom:178px}.zv-gate{bottom:94px}
+.zv-logo{box-shadow:0 0 18px #8a3dff88;border-radius:16px}
+.zv-me .avatar{box-shadow:0 0 0 2px #b45cff,0 0 14px #8a3dff88}
+.zv-pills button svg{flex:none;min-width:17px}
