@@ -216,5 +216,18 @@ nav button svg[data-dots]{stroke-width:4}
     } else if (!refreshing) pull.hidden = true;
     py = null; dy = 0;
   });
+
+  // ----- Settings: every row is tap-to-open, one open at a time, all closed when you arrive -----
+  const prefs = $('tab-prefs');
+  prefs.addEventListener('toggle', e => {
+    const d = e.target;
+    if (!d.open || d.tagName !== 'DETAILS') return;
+    prefs.querySelectorAll('details[open]').forEach(o => { if (o !== d && !o.contains(d) && !d.contains(o)) o.open = false; });
+  }, true);
+  const showPageBeforeAccordion = showPage;
+  showPage = id => {
+    if (id === 'prefs') prefs.querySelectorAll('details[open]').forEach(o => { o.open = false; });
+    showPageBeforeAccordion(id);
+  };
   if (me) { loadAccess(); if (tab === 'home') showPage('chats'); else showPage(tab); }
 })();
