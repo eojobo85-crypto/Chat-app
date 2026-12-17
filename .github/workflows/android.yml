@@ -1,0 +1,32 @@
+name: Build ZOLVIA Android test app
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/android.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build the app
+        working-directory: android
+        run: gradle assembleDebug --no-daemon
+      - name: Name the file
+        run: cp "$(find android/build/outputs/apk/debug -name '*.apk' | head -1)" ZOLVIA-test.apk
+      - name: Put it on the Releases page
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: zolvia-test
+          name: ZOLVIA test app
+          body: Test build of the ZOLVIA Android app. It opens the live ZOLVIA web app, so most updates need no new APK.
+          files: ZOLVIA-test.apk
