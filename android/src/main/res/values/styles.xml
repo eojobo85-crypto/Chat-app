@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="zbg">#FF000000</color>
+    <color name="zicon">#FF5B21D6</color>
+    <style name="Zolvia" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/zbg</item>
+        <item name="android:statusBarColor">@color/zbg</item>
+        <item name="android:navigationBarColor">@color/zbg</item>
+    </style>
+</resources>
