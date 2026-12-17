@@ -87,6 +87,7 @@ nav button svg[data-dots]{stroke-width:4}
   const avSlot = h('span', { id: 'zvAvatar' });
   const dot = h('i', { class: navigator.onLine ? '' : 'off' });
   const me2 = h('button', { type: 'button', class: 'zv-me', id: 'zvMe', 'aria-label': 'My profile', onclick: () => go('settings') }, avSlot, dot);
+  const net = h('span', { class: 'zv-net' + (navigator.onLine ? '' : ' off'), role: 'status' }, h('i'), h('span', null, navigator.onLine ? 'Online' : 'Offline'));
   const find = h('button', { type: 'button', class: 'zv-ic', 'aria-label': 'Search', onclick: () => { if (tab !== 'chats') go('chats'); setTimeout(() => $('chatSearchToggle').click(), 60); } });
   find.append(ic(P.search));
   const pillBtns = {};
@@ -98,8 +99,9 @@ nav button svg[data-dots]{stroke-width:4}
     return b;
   }));
   const head = h('div', { class: 'zv-head', id: 'zvHead' },
-    h('div', { class: 'zv-top' }, logo, h('div', { class: 'zv-title' }, h('b', { 'data-no-i18n': '' }, 'ZOLVIA'), h('small', null, 'Chat • Share • Connect')), find, bell, me2), pills);
-  addEventListener('online', () => dot.classList.remove('off')); addEventListener('offline', () => dot.classList.add('off'));
+    h('div', { class: 'zv-top' }, logo, h('div', { class: 'zv-title' }, h('b', { 'data-no-i18n': '' }, 'ZOLVIA'), h('small', null, 'Chat • Share • Connect')), find, net, bell, me2), pills);
+  const netNow = () => { const on = navigator.onLine; dot.classList.toggle('off', !on); net.classList.toggle('off', !on); net.lastChild.textContent = on ? 'Online' : 'Offline'; };
+  addEventListener('online', netNow); addEventListener('offline', netNow);
   const setCount = (btn, n, cls) => { const o = btn.querySelector('.' + cls); if (o) o.remove(); if (n) btn.append(h('span', { class: cls === 'n' ? 'n' : 'badge' }, n > 99 ? '99+' : String(n))); };
 
   // ----- the + button: Create Channel / Create Group are locked, with a real Request Access -----
@@ -280,6 +282,9 @@ nav button svg[data-dots]{stroke-width:4}
   const subCss = document.createElement('style');
   subCss.textContent = '#tab-prefs.zv-sub>:not(.zv-subhead):not(.menu){display:none!important}#tab-prefs.zv-sub .menu>:not(.zv-cur){display:none!important}#tab-prefs .zv-cur>summary{display:none}#tab-prefs.zv-sub .menu{border:0;background:none}#tab-prefs .zv-cur>.panel{border:0;background:none;padding:4px 2px}.zv-subhead{display:flex;align-items:center;gap:6px}.zv-subhead[hidden]{display:none!important}';
   document.head.append(subCss);
+  const netCss = document.createElement('style');
+  netCss.textContent = '#offline{display:none!important}.zv-top{gap:5px}.zv-top .zv-ic{width:34px;min-width:34px}.zv-top>img,.zv-top>.zv-logo{width:38px;height:38px}.zv-title b{font-size:20px;letter-spacing:0}.zv-title small{display:none}.zv-title{min-width:0;flex:1}.zv-net{display:inline-flex;align-items:center;gap:5px;flex:none;padding:3px 8px;border-radius:12px;border:1.5px solid #1fbf5b;background:#04140a;font-size:11.5px;font-weight:700;color:#fff}.zv-net i{width:8px;height:8px;border-radius:50%;background:#1fe06a;box-shadow:0 0 6px #1fe06a}.zv-net.off{border-color:#6b6280;background:#0d0a14;color:#b8aed0}.zv-net.off i{background:#6b6280;box-shadow:none}';
+  document.head.append(netCss);
 
   if (me) { loadAccess(); if (tab === 'home') showPage('chats'); else showPage(tab); }
   { const z = document.getElementById('zvHold'); if (z) z.remove(); }
