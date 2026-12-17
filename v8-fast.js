@@ -1,3 +1,7 @@
+//////////////////////////////////////////////////////////////////
+// hide the app screen until the newest layout is ready (no flash of the old design); shows anyway after 3 seconds
+{ const hold = document.createElement('style'); hold.id = 'zvHold'; hold.textContent = '#shell{visibility:hidden}'; document.head.append(hold);
+  setTimeout(() => hold.remove(), 3000); }
 // ---------- ZOLVIA v8: open instantly (shows your last chats first, updates from the internet behind them) ----------
 const SB_KEY = 'sb-zrhxudfktxmubxafrmru-auth-token';
 const snapKey = id => 'zv_snap_' + id;
