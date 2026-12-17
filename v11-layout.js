@@ -284,4 +284,5 @@ nav button svg[data-dots]{stroke-width:4}
   if (me) { loadAccess(); if (tab === 'home') showPage('chats'); else showPage(tab); }
   { const z = document.getElementById('zvHold'); if (z) z.remove(); }
   { const g = document.createElement('script'); g.src = 'v13-gifts.js'; g.async = false; document.body.append(g); }
+  { const g = document.createElement('script'); g.src = 'v14-wallet.js'; g.async = false; document.body.append(g); }
 })();
