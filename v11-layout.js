@@ -1,4 +1,4 @@
- //////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////
 // ---------- ZOLVIA v11: new layout (header, tabs, + menu, bottom bar) ----------
 (() => {
   const P = {
@@ -44,6 +44,8 @@
 .zv-gate .zi{color:#b88cff}.zv-gate .grow{min-width:0}.zv-gate strong{display:block;font-size:13px;line-height:1.25}.zv-gate small{color:var(--muted);font-size:12px}
 .zv-gate .btn{width:auto!important;margin:0!important;padding:9px 12px!important;font-size:13px!important;flex:none;white-space:nowrap}.zv-gate strong{font-size:12.500px}
 nav button svg[data-dots]{stroke-width:4}
+#shell:has(#chat:not([hidden])) .zv-fab,#shell:has(#chat:not([hidden])) .zv-menu,#shell:has(#chat:not([hidden])) .zv-gate{display:none!important}
+.inv{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #241846}.inv .grow{min-width:0}.inv strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inv a.btn{width:auto;margin:0;padding:9px 16px;font-size:14px;text-decoration:none;flex:none}.inv a.done{background:#0d0720;border:1px solid #5a26c9;color:#c9a6ff}
 .zv-markall{display:block;margin:-4px 0 8px auto;color:#c9a6ff;font-weight:700;font-size:13px;padding:4px 6px}.zv-markall[hidden]{display:none}
 .zv-pull{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:16px;background:#2b1a5c;color:#fff;font-size:13px;z-index:30}
 `;
@@ -106,7 +108,33 @@ nav button svg[data-dots]{stroke-width:4}
   const lockedItem = (d, title, sub) => { const b = h('button', { type: 'button', onclick: () => say('Only allowed users can create channels or groups.') });
     b.append(ic(d), h('div', { class: 'grow' }, h('strong', null, title), h('small', null, sub)));
     const lk = h('span', { class: 'lk' }); lk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="' + P.lock + '"/></svg>'; b.append(lk); return b; };
-  const menu = h('div', { class: 'zv-menu', id: 'zvMenu', hidden: true }, lockedItem(P.mega, 'Create Channel', 'Broadcast to unlimited people'), lockedItem(P.people, 'Create Group', 'Chat with your friends'));
+  const inviteText = () => 'Join me on ZOLVIA - Connect Beyond Borders. Open ' + location.origin + location.pathname.replace(/[^/]*$/, 'zolvia11.html') + ' and add me with my ZOLVIA number ' + (($('myNumber') && $('myNumber').textContent) || '').trim();
+  const inviteItem = h('button', { type: 'button', id: 'zvInvite' });
+  inviteItem.append(ic(P.people), h('div', { class: 'grow' }, h('strong', null, 'Invite from contacts'), h('small', null, 'Choose friends from your phone')));
+  async function inviteContacts() {
+    closeMenu();
+    const text = inviteText();
+    const share = async () => {
+      if (navigator.share) { try { await navigator.share({ text }); } catch {} return; }
+      try { await navigator.clipboard.writeText(text); say('Invite link copied.'); } catch { say('Could not copy the invite.', true); }
+    };
+    if (!(navigator.contacts && navigator.contacts.select)) {
+      return openSheet(h('h2', { style: 'margin-top:0' }, 'Invite friends'),
+        h('p', { class: 'sub' }, 'Your contacts are not available in this browser. Share the invite link instead.'),
+        h('button', { class: 'btn', type: 'button', onclick: share }, 'Share invite link'));
+    }
+    let picked;
+    try { picked = await navigator.contacts.select(['name', 'tel'], { multiple: true }); } catch { return say('Could not open your contacts.', true); }
+    const list = (picked || []).filter(c => c.tel && c.tel.length).map(c => ({ name: (c.name && c.name[0]) || c.tel[0], tel: c.tel[0].replace(/[^\d+]/g, '') }));
+    if (!list.length) return say('No contacts with phone numbers were chosen.', true);
+    openSheet(h('h2', { style: 'margin-top:0' }, 'Invite friends'), ...list.map(c => {
+      const a = h('a', { class: 'btn', href: 'sms:' + c.tel + '?body=' + encodeURIComponent(text) }, 'Invite');
+      a.addEventListener('click', () => setTimeout(() => { a.textContent = 'Invited ✓'; a.classList.add('done'); }, 100));
+      return h('div', { class: 'inv' }, h('span', { class: 'emoji-dot' }, '👤'), h('div', { class: 'grow' }, h('strong', { 'data-no-i18n': '' }, c.name), h('small', { class: 'sub', 'data-no-i18n': '' }, c.tel)), a);
+    }), h('button', { class: 'btn ghost', type: 'button', style: 'margin-top:12px', onclick: share }, 'Share invite link'));
+  }
+  inviteItem.onclick = inviteContacts;
+  const menu = h('div', { class: 'zv-menu', id: 'zvMenu', hidden: true }, inviteItem, lockedItem(P.mega, 'Create Channel', 'Broadcast to unlimited people'), lockedItem(P.people, 'Create Group', 'Chat with your friends'));
   const gate = h('div', { class: 'zv-gate', id: 'zvGate', hidden: true }, ic(P.lock), h('div', { class: 'grow' }, h('strong', null, 'Only allowed users can create channels or groups'), h('small', null, "You don't have permission to create right now.")), req);
   const fab = h('button', { type: 'button', class: 'zv-fab', id: 'zvFab', 'aria-label': 'Create', hidden: true }); fab.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + P.plus + '"/></svg>';
   $('shell').append(menu, gate, fab);
@@ -138,7 +166,7 @@ nav button svg[data-dots]{stroke-width:4}
     closeMenu();
     document.querySelectorAll('.zv-on').forEach(s => s.classList.remove('zv-on'));
     const onPills = PILL_PAGES.includes(id);
-    fab.hidden = !onPills;
+    fab.hidden = id !== 'chats';
     if (onPills) {
       const s = $('tab-' + id); s.prepend(head); s.classList.add('zv-on');
       PILL_PAGES.forEach(k => pillBtns[k].classList.toggle('on', k === id));
