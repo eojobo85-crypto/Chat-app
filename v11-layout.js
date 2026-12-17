@@ -1,4 +1,4 @@
-//////////////////////////////////////////////////////////////////
+ //////////////////////////////////////////////////////////////////
 // ---------- ZOLVIA v11: new layout (header, tabs, + menu, bottom bar) ----------
 (() => {
   const P = {
@@ -217,17 +217,41 @@ nav button svg[data-dots]{stroke-width:4}
     py = null; dy = 0;
   });
 
-  // ----- Settings: every row is tap-to-open, one open at a time, all closed when you arrive -----
+  // ----- Settings: every row opens its own page, with a back arrow -----
   const prefs = $('tab-prefs');
+  const rows = () => [...prefs.querySelectorAll('.menu > details')];
+  const subTitle = h('h1', null, '');
+  const subBack = h('button', { type: 'button', class: 'back-btn', 'aria-label': 'Back' }, '‹');
+  const subHead = h('div', { class: 'head sub-head zv-subhead', hidden: true }, subBack, subTitle);
+  prefs.prepend(subHead);
+  function openSub(d) {
+    if (d.classList.contains('zv-cur')) return;
+    rows().forEach(o => { o.classList.remove('zv-cur'); if (o !== d) o.open = false; });
+    d.open = true; d.classList.add('zv-cur');
+    const sm = d.querySelector('summary');
+    subTitle.textContent = sm ? sm.textContent.replace(/\s+/g, ' ').trim() : '';
+    prefs.classList.add('zv-sub'); subHead.hidden = false;
+    $('scroller').scrollTop = 0;
+  }
+  function closeSub() {
+    prefs.classList.remove('zv-sub'); subHead.hidden = true;
+    rows().forEach(o => { o.classList.remove('zv-cur'); o.open = false; });
+    $('scroller').scrollTop = 0;
+  }
+  subBack.onclick = closeSub;
+  prefs.addEventListener('click', e => {
+    const sm = e.target.closest('.menu > details > summary');
+    if (sm && prefs.contains(sm)) { e.preventDefault(); openSub(sm.parentElement); }
+  }, true);
   prefs.addEventListener('toggle', e => {
     const d = e.target;
-    if (!d.open || d.tagName !== 'DETAILS') return;
-    prefs.querySelectorAll('details[open]').forEach(o => { if (o !== d && !o.contains(d) && !d.contains(o)) o.open = false; });
+    if (d.open && d.parentElement && d.parentElement.classList.contains('menu') && d.tagName === 'DETAILS') openSub(d);
   }, true);
-  const showPageBeforeAccordion = showPage;
-  showPage = id => {
-    if (id === 'prefs') prefs.querySelectorAll('details[open]').forEach(o => { o.open = false; });
-    showPageBeforeAccordion(id);
-  };
+  const showPageBeforeSub = showPage;
+  showPage = id => { if (id === 'prefs') closeSub(); showPageBeforeSub(id); };
+  const subCss = document.createElement('style');
+  subCss.textContent = '#tab-prefs.zv-sub>:not(.zv-subhead):not(.menu){display:none!important}#tab-prefs.zv-sub .menu>:not(.zv-cur){display:none!important}#tab-prefs .zv-cur>summary{display:none}#tab-prefs.zv-sub .menu{border:0;background:none}#tab-prefs .zv-cur>.panel{border:0;background:none;padding:4px 2px}.zv-subhead{display:flex;align-items:center;gap:6px}.zv-subhead[hidden]{display:none!important}';
+  document.head.append(subCss);
+
   if (me) { loadAccess(); if (tab === 'home') showPage('chats'); else showPage(tab); }
 })();
