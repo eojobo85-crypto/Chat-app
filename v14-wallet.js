@@ -91,3 +91,152 @@
     setTimeout(update, 150);
   });
 })();
+;(function () {
+  var css = document.createElement('style');
+  css.textContent =
+  '#callScreen{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;align-items:center;color:#fff;background:radial-gradient(circle at 50% 30%,rgba(110,30,255,.28),rgba(0,0,0,0) 60%),#030008}' +
+  '#callScreen:not([hidden]){display:flex}' +
+  '#callScreen>*:not(.zc){display:none!important}' +
+  '.zc{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:56px 18px 28px;box-sizing:border-box}' +
+  '.zc-top{font-size:13px;letter-spacing:.2em;color:#a98bff}' +
+  '.zc-mid{display:flex;flex-direction:column;align-items:center;gap:14px}' +
+  '.zc-av{position:relative;width:150px;height:150px;border-radius:50%;box-shadow:0 0 0 8px rgba(140,60,255,.14),0 0 70px rgba(140,60,255,.55)}' +
+  '.zc-av>*{width:100%!important;height:100%!important;border-radius:50%;font-size:64px}' +
+  '.zc-av::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(160,90,255,.6);opacity:0;pointer-events:none}' +
+  '#callScreen[data-state=ringing] .zc-av::after,#callScreen[data-state=incoming] .zc-av::after,#callScreen[data-state=connecting] .zc-av::after{animation:zcPulse 1.6s ease-out infinite}' +
+  '@keyframes zcPulse{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.45);opacity:0}}' +
+  '.zc-name{font-size:30px;font-weight:700}' +
+  '.zc-st{font-size:18px;color:#cdbcff}' +
+  '.zc-panel{width:100%;max-width:420px;box-sizing:border-box;padding:22px 14px 18px;border:1.5px solid #5a2de0;border-radius:32px;background:rgba(10,4,24,.92);display:grid;grid-template-columns:repeat(3,1fr);gap:20px 6px;box-shadow:0 0 30px rgba(120,50,255,.25)}' +
+  '.zc-b{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;font:inherit;font-size:15px}' +
+  '.zc-c{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#150a2c;border:1px solid #3a1d86}' +
+  '.zc-b.on .zc-c{background:#fff;color:#1b0b3d;border-color:#fff}' +
+  '.zc-b.dim .zc-c{opacity:.45}' +
+  '.zc-b.end .zc-c,.zc-in .dec .zc-c{background:#ff1148;border-color:#ff1148}' +
+  '.zc-in .acc .zc-c{background:#19c37d;border-color:#19c37d}' +
+  '.zc-in{display:none;gap:70px;margin-bottom:34px;justify-content:center}' +
+  '.zc-in .zc-c{width:76px;height:76px}' +
+  '#callScreen[data-state=incoming] .zc-panel{display:none}' +
+  '#callScreen[data-state=incoming] .zc-in{display:flex}' +
+  '.zc-sheet{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end}' +
+  '.zc-sheet:not([hidden]){display:flex}' +
+  '.zc-card{width:100%;margin:16px;padding:8px;border:1.5px solid #5a2de0;border-radius:24px;background:#0b0614}' +
+  '.zc-card button{display:block;width:100%;padding:16px;background:none;border:0;color:#fff;font:inherit;font-size:17px;text-align:left}' +
+  '#zcBar{position:fixed;top:0;left:0;right:0;z-index:10000;padding:12px 14px;background:linear-gradient(90deg,#4b1fd0,#8b2cff);color:#fff;text-align:center;font-weight:600}' +
+  '#zcBar[hidden]{display:none}';
+  document.head.append(css);
+
+  function svg(inner) {
+    return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
+  }
+  var PH = 'M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z';
+  var IC = {
+    spk: svg('<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/>'),
+    vid: svg('<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3"/>'),
+    mic: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>'),
+    micoff: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M4 4l16 16"/>'),
+    more: svg('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>'),
+    share: svg('<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7h14v-7"/>'),
+    end: '<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" style="transform:rotate(135deg)"><path d="' + PH + '"/></svg>',
+    acc: '<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="' + PH + '"/></svg>'
+  };
+  function B(id, cls, icon, label) {
+    return '<button type="button" class="zc-b ' + cls + '" id="' + id + '"><span class="zc-c">' + icon + '</span><span class="zc-l">' + label + '</span></button>';
+  }
+
+  var el = function (id) { return document.getElementById(id); };
+  var minimized = false, lastId = null;
+
+  function build() {
+    var s = el('callScreen');
+    var root = document.createElement('div');
+    root.className = 'zc';
+    root.innerHTML =
+      '<div class="zc-top">ZOLVIA · VOICE CALL</div>' +
+      '<div class="zc-mid"><div class="zc-av" id="zcAvatar"></div><div class="zc-name" id="zcName"></div><div class="zc-st" id="zcState"></div></div>' +
+      '<div style="width:100%;display:flex;flex-direction:column;align-items:center">' +
+        '<div class="zc-in">' + B('zcDecline', 'dec', IC.end, 'Decline') + B('zcAccept', 'acc', IC.acc, 'Accept') + '</div>' +
+        '<div class="zc-panel">' +
+          B('zcSpeaker', 'on', IC.spk, 'Speaker') + B('zcVideo', 'dim', IC.vid, 'Video') + B('zcMute', '', IC.mic, 'Mute') +
+          B('zcMore', '', IC.more, 'More') + B('zcShare', '', IC.share, 'Share') + B('zcEnd', 'end', IC.end, 'End') +
+        '</div>' +
+      '</div>' +
+      '<div class="zc-sheet" id="zcSheet" hidden><div class="zc-card">' +
+        '<button type="button" id="zcMin">Minimize call</button>' +
+        '<button type="button" id="zcHist">View call history</button>' +
+        '<button type="button" id="zcClose">Close</button></div></div>';
+    s.appendChild(root);
+
+    var bar = document.createElement('div');
+    bar.id = 'zcBar'; bar.hidden = true;
+    document.body.appendChild(bar);
+    bar.onclick = function () { minimized = false; paint(); };
+
+    el('zcAccept').onclick = function () { acceptCall(); };
+    el('zcDecline').onclick = function () { hangup(); };
+    el('zcEnd').onclick = function () { hangup(); };
+    el('zcVideo').onclick = function () { say('Video calls are coming soon.'); };
+    el('zcMute').onclick = function () {
+      if (!call || !call.stream) return;
+      call.muted = !call.muted;
+      call.stream.getAudioTracks().forEach(function (t) { t.enabled = !call.muted; });
+      paint();
+    };
+    el('zcSpeaker').onclick = function () {
+      if (speakerOptions.length > 1) el('callSpeaker').click();
+      else say('Your call plays through the loudspeaker. Use your volume buttons to adjust.');
+    };
+    el('zcShare').onclick = function () {
+      var link = location.origin + location.pathname.replace(/[^\/]*$/, '');
+      var text = 'Join me on ZOLVIA - Connect Beyond Borders';
+      if (navigator.share) navigator.share({ title: 'ZOLVIA', text: text, url: link }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + link).then(function () { say('Invite link copied.'); });
+    };
+    el('zcMore').onclick = function () { el('zcSheet').hidden = false; };
+    el('zcClose').onclick = function () { el('zcSheet').hidden = true; };
+    el('zcMin').onclick = function () { el('zcSheet').hidden = true; minimized = true; paint(); };
+    el('zcHist').onclick = function () {
+      el('zcSheet').hidden = true; minimized = true; paint();
+      try { go('calls'); } catch (e) {}
+    };
+  }
+
+  function paint() {
+    var s = el('callScreen'), bar = el('zcBar');
+    if (!call) {
+      minimized = false; lastId = null;
+      s.hidden = true; bar.hidden = true; el('zcSheet').hidden = true;
+      return;
+    }
+    if (lastId !== call.id) {
+      lastId = call.id; minimized = false;
+      fill('zcAvatar', avatar(call.other, 'xl'));
+    }
+    var secs = call.startedAt ? Math.round((Date.now() - call.startedAt) / 1000) : 0;
+    var txt = {
+      incoming: 'Incoming voice call', ringing: 'Ringing...', connecting: 'Connecting...',
+      active: clock(secs), reconnecting: 'Reconnecting... ' + clock(secs)
+    }[call.state] || '';
+    el('zcName').textContent = call.other.display_name;
+    el('zcState').textContent = txt;
+    s.dataset.state = call.state;
+    s.hidden = minimized;
+    el('zcMute').classList.toggle('on', !!call.muted);
+    el('zcMute').querySelector('.zc-c').innerHTML = call.muted ? IC.micoff : IC.mic;
+    el('zcMute').querySelector('.zc-l').textContent = call.muted ? 'Unmute' : 'Mute';
+    bar.hidden = !minimized;
+    bar.textContent = 'Ongoing call · ' + call.other.display_name + ' · ' + txt + ' (tap to return)';
+  }
+
+  var tries = 0;
+  var wait = setInterval(function () {
+    tries++;
+    if (typeof paintCall === 'function' && typeof acceptCall === 'function' && el('callScreen')) {
+      clearInterval(wait);
+      build();
+      paintCall = paint;
+      setInterval(function () { if (call) paint(); }, 1000);
+      paint();
+    } else if (tries > 60) clearInterval(wait);
+  }, 300);
+})();
