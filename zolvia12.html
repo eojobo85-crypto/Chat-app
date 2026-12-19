@@ -4299,7 +4299,7 @@ nav button svg[data-dots]{stroke-width:4}
 </script>
 <script>
 //////////////////////////////////////////////////////////////////
-// ---------- ZOLVIA v13: 20 gifts, search, sort, big-gift show ----------
+// ---------- ZOLVIA v13: 32 gifts, search, sort, big-gift show ----------
 (() => {
   const fmt = n => Number(n).toLocaleString('en-US');
   const P = ['popular'], L = ['love'], F = ['fun'];
@@ -4313,7 +4313,11 @@ nav button svg[data-dots]{stroke-width:4}
     ['beat', 'Beat Gift', '🎵', 2500, ['popular', 'fun']], ['applause', 'Applause', '👏', 3000, F],
     ['fireworks', 'Fireworks', '🎆', 5000, ['popular', 'fun']], ['bike', 'Bike', '🏍️', 5000, F],
     ['panda', 'Panda', '🐼', 7000, ['love', 'fun']], ['foreverrose', 'Forever Rose', '🌹', 10000, L],
-    ['treasure', 'Treasure Box', '💰', 15000, F], ['rocket', 'Rocket', '🚀', 20000, ['popular', 'fun']]
+    ['treasure', 'Treasure Box', '💰', 15000, F], ['rocket', 'Rocket', '🚀', 20000, ['popular', 'fun']],
+    ['lovegift', 'Love Gift', '💝', 25000, L], ['moneybag', 'Money Bag', '💵', 50000, F], ['ferrari', 'Ferrari', '🏎️', 100000, ['popular', 'fun']],
+    ['castle', 'Castle', '🏰', 150000, F], ['champagne', 'Champagne', '🥂', 200000, ['love', 'fun']], ['iphone', 'iPhone', '📱', 300000, ['popular', 'fun']],
+    ['goldenpalace', 'Golden Palace', '🕌', 500000, F], ['dreamhouse', 'Dream House', '🏡', 750000, ['love', 'fun']], ['rolex', 'Rolex Watch', '⌚', 800000, F],
+    ['royalthrone', 'Royal Throne', '🪑', 900000, F], ['zcrown', 'ZOLVIA Crown', '👑', 1000000, ['popular', 'fun']], ['zuniverse', 'ZOLVIA Universe', '🪐', 1000000, ['popular', 'fun']]
   ];
   GIFTS.length = 0; GIFTS.push(...LIST);
   const BIG = 1000;
@@ -4380,7 +4384,7 @@ nav button svg[data-dots]{stroke-width:4}
     const r = box();
     const d = h('div', { id: 'zvBigGift', role: 'status' });
     d.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;border-radius:' + (getComputedStyle($('nav')).borderRadius || '28px');
-    const fly = ['rocket', 'car', 'bike', 'yacht'].includes(code);
+    const fly = ['rocket', 'car', 'bike', 'yacht', 'ferrari', 'zuniverse'].includes(code);
     if (fly) d.append(h('span', { class: 'zm' }, art));
     else for (let i = 0; i < 9; i++) { const p = h('span', { class: 'zp' }, art); p.style.left = (4 + i * 11) + '%'; p.style.animationDelay = (i % 5) * 0.35 + 's'; d.append(p); }
     d.append(h('div', { class: 'zt' }, mine ? 'You sent ' + name + ' ' + art : who + ' sent you ' + name + ' ' + art));
