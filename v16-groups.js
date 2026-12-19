@@ -242,7 +242,7 @@
   function bubble(m, gid) {
     if (m.kind === 'system') return h('div', { class: 'zg-sys' }, m.body);
     const mine = m.sender === me, rx = (G.reacts.get(gid) || new Map()).get(m.id) || [];
-    const b = h('div', { class: 'zg-b' + (m.deleted ? ' del' : '') + (m.failed ? ' fail' : '') });
+    const b = h('div', { class: 'zg-b' + (m.deleted ? ' del' : '') + (m.failed ? ' fail' : ''), 'data-mid': m.id });
     if (!mine) b.append(h('div', { class: 'who', style: 'color:' + colorOf(m.sender) }, nameOf(gid, m.sender)));
     if (m.forwarded && !m.deleted) b.append(h('div', { class: 'zg-fw' }, '↪ Forwarded'));
     if (m.reply_to && !m.deleted) {
