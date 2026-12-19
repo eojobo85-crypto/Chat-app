@@ -3930,9 +3930,11 @@ if (!me && savedUser() && readSnap(savedUser())) openApp();
   function openBuy() {
     if (payState !== 'ready') return say('Buying coins is not switched on yet.', true);
     openSheet(h('h2', { style: 'margin-top:0' }, 'Buy coins'),
-      ...packs.map(pk => h('button', { type: 'button', class: 'pack', 'data-pack': pk.id, onclick: () => buy(pk) },
-        h('span', null, h('span', { 'data-no-i18n': '' }, '🪙 ' + pk.coins.toLocaleString('en-US') + ' '), 'coins'),
-        h('b', { 'data-no-i18n': '' }, money(pk.amount_kobo)))),
+      h('div', { style: 'max-height:52vh;overflow-y:auto;overscroll-behavior:contain;margin:0 -4px;padding:0 4px' },
+        ...packs.map((pk, i) => h('button', { type: 'button', class: 'pack', 'data-pack': pk.id, onclick: () => buy(pk) },
+          h('span', null, h('span', { 'data-no-i18n': '' }, '🪙 ' + pk.coins.toLocaleString('en-US') + ' '), 'coins',
+            h('small', { class: 'sub', style: 'display:block;font-weight:500', 'data-no-i18n': '' }, '₦' + (Math.round(pk.amount_kobo / pk.coins) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' per coin' + (i === packs.length - 1 && packs.length > 3 ? ' · best value' : ''))),
+          h('b', { 'data-no-i18n': '' }, money(pk.amount_kobo))))),
       h('p', { class: 'sub buy-note' }, 'You pay safely on Paystack. ZOLVIA never sees your card details.'));
   }
 
