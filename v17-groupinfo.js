@@ -43,7 +43,7 @@
   ZG.openCreate = () => {
     const picked = new Set(); let photo = null;
     const name = h('input', { type: 'text', maxlength: '60', placeholder: 'Group name', 'aria-label': 'Group name', style: 'width:100%;margin:8px 0' });
-    const desc = h('textarea', { maxlength: '500', rows: '2', placeholder: 'Description (optional)', 'aria-label': 'Description', style: 'width:100%;margin:0 0 8px' });
+    const desc = h('input', { type: 'text', maxlength: '500', placeholder: 'Description (optional)', 'aria-label': 'Description', style: 'width:100%;margin:0 0 8px' });
     const cam = h('button', { type: 'button', class: 'zg-av xl', 'aria-label': 'Choose group photo', style: 'margin:0 auto;display:grid;border:0;color:#fff' }, '📷');
     cam.onclick = async () => {
       const f = await pickImage(); if (!f) return;
@@ -120,7 +120,7 @@
   function editGroup() {
     const g = gOf(G.cur);
     const name = h('input', { type: 'text', maxlength: '60', value: g.name, 'aria-label': 'Group name', style: 'width:100%;margin:8px 0' });
-    const desc = h('textarea', { maxlength: '500', rows: '3', 'aria-label': 'Description', style: 'width:100%' }); desc.value = g.description || '';
+    const desc = h('input', { type: 'text', maxlength: '500', 'aria-label': 'Description', style: 'width:100%;margin:0 0 8px' }); desc.value = g.description || '';
     const only = h('input', { type: 'checkbox' }); only.checked = !!g.only_admins_send;
     const save = btn('Save', async () => {
       save.disabled = true;
@@ -165,7 +165,7 @@
       }, 'ghost', 'margin:8px 0;border-color:#ff5c7a;color:#ff8a9d'), btn('Cancel', closeSheet));
   }
   function reportGroup() {
-    const g = gOf(G.cur), why = h('textarea', { maxlength: '500', rows: '4', placeholder: 'What is wrong with this group?', 'aria-label': 'Reason', style: 'width:100%' });
+    const g = gOf(G.cur), why = h('input', { type: 'text', maxlength: '500', placeholder: 'What is wrong with this group?', 'aria-label': 'Reason', style: 'width:100%;margin:8px 0' });
     const send = btn('Send report', async () => {
       if (!why.value.trim()) return say('Say what is wrong.', true);
       send.disabled = true;
