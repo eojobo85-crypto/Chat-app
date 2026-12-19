@@ -131,6 +131,7 @@
     openSheet(h('h2', { style: 'margin-top:0' }, 'Edit group'), name, desc,
       h('label', { class: 'row', style: 'cursor:pointer' }, h('div', { class: 'grow' }, h('strong', null, 'Only admins can send messages'), h('small', { class: 'sub' }, 'Everyone else can read and react')), only), save);
   }
+  ZG.addMembers = () => addMembers();
   function addMembers() {
     const g = gOf(G.cur), picked = new Set(), have = new Set([...(G.members.get(g.id) || new Map()).keys()]);
     const count = h('p', { class: 'sub' }, '0 selected');
@@ -201,4 +202,5 @@
     if (!rows.length) rows.push(h('p', { class: 'sub' }, 'Nobody to forward to yet.'));
     openSheet(h('h2', { style: 'margin-top:0' }, 'Forward to'), ...rows);
   };
+  { const g = document.createElement('script'); g.src = 'v18-groupmore.js'; g.async = false; document.body.append(g); }
 })();
