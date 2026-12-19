@@ -158,4 +158,5 @@
   }
   const cb = connect; connect = token => { const r = cb(token); setTimeout(checkJoin, 1800); setTimeout(checkJoin, 4500); return r; };
   setTimeout(checkJoin, 2500);
+  { const g = document.createElement('script'); g.src = 'v19-explore.js'; g.async = false; document.body.append(g); }
 })();
