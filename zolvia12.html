@@ -4537,7 +4537,7 @@ nav button svg[data-dots]{stroke-width:4}
 .zg-b.fail{border-color:#ff5c7a}.zg-b .pn{font-size:11px;color:#ffd45c}
 #zgReply{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#0d0720;border-top:1px solid #241846;font-size:13px;color:#cdbbff}#zgReply[hidden]{display:none}#zgReply div{flex:1;min-width:0;border-left:3px solid #b88cff;padding-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#zgReply button{color:#fff}
 .zg-bar{display:flex;align-items:flex-end;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#05020c;border-top:1px solid #241846}.zg-bar button.i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}.zg-bar .go{background:linear-gradient(135deg,#6a2ff0,#a24bff)}
-#zgText{flex:1;min-width:0;max-height:120px;resize:none;border-radius:20px;border:1.5px solid #3a1d8f;background:#0d0720;color:#fff;padding:10px 14px;font-size:16px;line-height:1.3;outline:0}
+#zgText{flex:1;min-width:0;min-height:48px;max-height:120px;resize:none;border-radius:26px;border:1.5px solid #4a2aa8;background:#0d0720;color:#fff;padding:12px 18px;font-family:inherit;font-size:16px;line-height:1.35;outline:0;overflow-y:hidden;box-sizing:border-box;display:block}#zgText::placeholder{color:#8f84b8}.zg-bar{gap:8px;padding-top:10px}.zg-bar button.i{width:48px!important;height:48px!important}
 #zgRec{flex:1;display:flex;align-items:center;gap:10px;padding:0 8px;color:#ff7a8e;font-weight:700}#zgRec[hidden]{display:none}#zgRec i{width:10px;height:10px;border-radius:50%;background:#ff3b5c;animation:zgp 1s infinite}@keyframes zgp{50%{opacity:.25}}
 #zgLock{flex:1;text-align:center;padding:12px;color:#a99bd6;font-size:14px}
 .zg-emo{display:flex;justify-content:space-between;gap:4px;margin-bottom:10px}.zg-emo button{font-size:26px;padding:4px 6px;border-radius:12px}.zg-emo button.mine{background:#8a4bff55}
@@ -4815,7 +4815,7 @@ nav button svg[data-dots]{stroke-width:4}
     replyBar.hidden = !m;
     if (m) { const x = h('button', { type: 'button', 'aria-label': 'Cancel reply', onclick: () => setReply(null) }); x.append(SVG(I.x)); replyBar.replaceChildren(h('div', null, h('b', null, nameOf(m.group_id, m.sender)), ' ' + snippet(m)), x); }
   }
-  const fitText = () => { text.style.height = 'auto'; text.style.height = Math.min(120, text.scrollHeight) + 'px'; };
+  const fitText = () => { text.style.height = 'auto'; text.style.height = Math.max(48, Math.min(120, text.scrollHeight)) + 'px'; text.style.overflowY = text.scrollHeight > 120 ? 'auto' : 'hidden'; };
   const micOK = !!(navigator.mediaDevices && window.MediaRecorder);
   const swapBtns = () => { const t = text.value.trim().length > 0; sendB.hidden = !t; mic.hidden = t || !micOK || !recBar.hidden; };
   text.addEventListener('input', () => { fitText(); swapBtns(); });
@@ -5344,8 +5344,14 @@ nav button svg[data-dots]{stroke-width:4}
   const root = document.getElementById('tab-friends'); if (!root) return;
   const css = document.createElement('style');
   css.textContent = [
-    '#tab-friends .head{justify-content:flex-start}#tab-friends .head>#addToggle{display:none}',
-    '.zx-bar{display:flex;gap:10px;align-items:center;margin:2px 0 14px}.zx-bar .search{flex:1;margin:0;min-width:0}.zx-bar #addToggle{display:inline-flex!important;align-items:center;gap:6px;width:auto;margin:0;padding:0 16px;height:48px;border-radius:24px;font-weight:700;white-space:nowrap;flex:none}',
+    '#tab-friends .head{justify-content:flex-start;margin-bottom:2px}#tab-friends .head>#addToggle{display:none!important}',
+    '#tab-friends .zx-sub{margin:0 0 12px;color:#b7a8dd;font-size:15px}',
+    '#findForm,#findForm[hidden]{display:flex!important;gap:8px;align-items:center;margin:0 0 12px!important;padding:6px!important;border-radius:28px!important;border:1.5px solid #4a2aa8!important;background:#0b0620!important}',
+    '#findForm .field{flex:1;min-width:0;margin:0!important;font-size:0!important}#findForm .input{width:100%;border:0!important;background:transparent!important;box-shadow:none!important;font-size:16px!important;padding:12px 14px!important;margin:0!important}',
+    '#findForm #findBtn{width:auto!important;margin:0!important;flex:none;padding:0 22px!important;height:44px;border-radius:24px!important}',
+    '#requestList:not(:empty){border:1.5px solid #4a2aa8;border-radius:22px;background:#0b0620;padding:10px 12px;margin:0 0 12px}#requestList h2{font-size:18px;margin:2px 0 8px}',
+    '.zx-chips{display:flex;gap:8px;margin:2px 0 12px}.zx-chips button{flex:none;padding:9px 16px;border-radius:22px;border:1.5px solid #3a1c80;background:#0b0620;color:#fff;font-weight:700;font-size:14px}.zx-chips button.on{background:linear-gradient(90deg,#7a2cff,#b44bff);border-color:#b44bff;box-shadow:0 0 14px #8a3cff88}',
+    '.zx-priv{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:16px 0 8px;padding:12px 14px;border-radius:20px;border:1.5px solid #4a2aa8;background:linear-gradient(90deg,#1b0b45,#0b0620)}.zx-priv .sh{flex:none;width:46px;height:46px;border-radius:14px;background:#7a2cff;display:grid;place-items:center;font-size:24px}.zx-priv div.t{flex:1 1 150px;min-width:0}.zx-priv strong{display:block;font-size:16px}.zx-priv small{color:#b7a8dd;font-size:12.5px}.zx-priv button{flex:1 1 100%;padding:10px 14px;border-radius:20px;border:1.5px solid #b44bff;background:transparent;color:#fff;font-weight:700}',
     '#tab-friends h2.zx-h{display:flex;align-items:center;justify-content:space-between;font-size:22px;margin:14px 0 10px}#tab-friends h2.zx-h .zx-all{color:#c9a6ff;font-weight:700;font-size:15px;background:none;border:0;padding:6px 0}',
     '#friendList .row>.zx-av>*{width:54px;height:54px}#friendList .row{border:1.5px solid #3a1c80;border-radius:22px;background:linear-gradient(180deg,#0b0620,#05020c);padding:12px 12px;margin:0 0 10px;align-items:center}',
     '#friendList .row{gap:10px}#friendList .row .grow{min-width:0}#friendList .row .grow strong{font-size:17px}#friendList .row .sub{font-size:13px;margin-top:3px;white-space:nowrap}#friendList .on-text{color:#2fe06b;font-weight:700}',
@@ -5355,22 +5361,27 @@ nav button svg[data-dots]{stroke-width:4}
   ].join('');
   document.head.append(css);
 
-  // search + Add Friend on one row
-  const search = root.querySelector('label.search'), add = $('addToggle');
-  if (search && add) {
-    const bar = h('div', { class: 'zx-bar' }); search.before(bar); bar.append(search, add);
-    const inp = $('friendFilter'); if (inp) inp.placeholder = 'Search friends';
-  }
+  // title, search-by-number row (always open), filter chips
+  const h1 = root.querySelector('.head h1'); if (h1) h1.textContent = 'Explore ZOLVIA 🌎';
+  const head = root.querySelector('.head'); if (head && !root.querySelector('.zx-sub')) head.after(h('p', { class: 'zx-sub' }, 'Find people with their ZOLVIA number.'));
+  const ff = $('findForm'); if (ff) { ff.hidden = false; const n = $('findNum'); if (n) n.placeholder = 'Search by ZOLVIA number…'; }
+  let chip = 'all';
+  const chips = h('div', { class: 'zx-chips' }), mk = (id, label) => { const b = h('button', { type: 'button', class: id === 'all' ? 'on' : '', onclick: () => { chip = id; [...chips.children].forEach(x => x.classList.toggle('on', x === b)); trim(); } }, label); return b; };
+  chips.append(mk('all', 'All friends'), mk('online', 'Online'));
+  const fl = $('friendFilter'); const fs = root.querySelector('label.search'); if (fs) { fs.style.display = 'none'; }
   // heading with See All
   const h2 = [...root.querySelectorAll('h2')].find(x => /My friends/i.test(x.textContent));
   let all = false;
   const seeAll = h('button', { type: 'button', class: 'zx-all', onclick: () => { all = !all; trim(); } });
   if (h2) { h2.classList.add('zx-h'); const lab = h('span'); lab.append('My Friends ', $('friendCount')); h2.replaceChildren(lab, seeAll); }
+  if (h2) h2.before(chips);
   const LIMIT = 6;
   function trim() {
     const rows = [...$('friendList').children].filter(n => n.classList && (n.classList.contains('row') || n.querySelector('.row')));
-    rows.forEach((n, i) => { n.style.display = !all && i >= LIMIT ? 'none' : ''; });
-    seeAll.hidden = rows.length <= LIMIT; seeAll.textContent = all ? 'Show less' : 'See All ›';
+    const vis = rows.filter(n => chip !== 'online' || n.dataset.on === '1');
+    rows.forEach(n => { n.style.display = vis.includes(n) && (all || vis.indexOf(n) < LIMIT) ? '' : 'none'; });
+    if (fs) fs.style.display = rows.length > 8 ? '' : 'none';
+    seeAll.hidden = vis.length <= LIMIT; seeAll.textContent = all ? 'Show less' : 'See All ›';
   }
   const renderBefore = render;
   render = function () { const r = renderBefore.apply(this, arguments); try { trim(); } catch (e) {} return r; };
@@ -5388,6 +5399,7 @@ nav button svg[data-dots]{stroke-width:4}
   const rowBefore = friendRow;
   friendRow = function (p) {
     const node = rowBefore(p); const row = node.classList.contains('row') ? node : node.querySelector('.row'); if (!row) return node;
+    node.dataset.on = (typeof online !== 'undefined' && online.has(p.id)) ? '1' : '';
     const av = row.firstElementChild;
     if (av && !av.classList.contains('zx-av')) {
       const w = h('span', { class: 'zx-av' }); av.replaceWith(w); w.append(av);
@@ -5397,6 +5409,7 @@ nav button svg[data-dots]{stroke-width:4}
     row.append(dots);
     return node;
   };
+  root.append(h('div', { class: 'zx-priv' }, h('span', { class: 'sh' }, '🛡️'), h('div', { class: 't' }, h('strong', null, 'Your Privacy, Our Priority'), h('small', null, 'You can control who can find you and message you in Settings.')), h('button', { type: 'button', onclick: () => go('prefs') }, 'Go to Settings →')));
   try { render(); } catch (e) {}
 })();
 
