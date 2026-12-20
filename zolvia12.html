@@ -5760,5 +5760,113 @@ nav button svg[data-dots]{stroke-width:4}
 })();
 
 </script>
+<script>
+//////////////////////////////////////////////////////////////////
+// ---------- ZOLVIA v22: "Find People" moved behind the + button on Home — opens its own full screen right away (search + My Friends; no privacy card here) ----------
+(() => {
+  const menuEl = document.getElementById('zvMenu'); if (!menuEl || document.getElementById('zfItem')) return;
+  const css = document.createElement('style');
+  css.textContent = [
+    '#zfPage{position:fixed;inset:0;z-index:85;background:#05020c;color:#fff;display:flex;flex-direction:column}',
+    '#zfPage .top{display:flex;align-items:center;gap:10px;padding:16px 16px 6px}#zfPage .top button{width:40px;height:40px;border-radius:50%;color:#fff;font-size:26px;flex:none}#zfPage .top h1{margin:0;font-size:22px}',
+    '#zfPage .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 24px}',
+    '#zfPage .zx-sub{margin:0 0 14px;color:#b7a8dd;font-size:15px}',
+    '#zfForm{display:flex;gap:8px;align-items:center;margin:0 0 14px;padding:6px;border-radius:28px;border:1.5px solid #4a2aa8;background:#0b0620}',
+    '#zfForm input{flex:1;min-width:0;border:0;background:transparent;color:#fff;font-size:16px;padding:12px 14px;outline:0}',
+    '#zfForm button{flex:none;padding:0 22px;height:44px;border-radius:24px;border:0;background:linear-gradient(90deg,#6a2ff0,#a24bff);color:#fff;font-weight:700}',
+    '#zfFound:not(:empty){margin:0 0 14px}',
+    '.zf-chips{display:flex;gap:8px;margin:0 0 14px}.zf-chips button{flex:none;padding:9px 16px;border-radius:22px;border:1.5px solid #3a1c80;background:#0b0620;color:#fff;font-weight:700;font-size:14px}.zf-chips button.on{background:linear-gradient(90deg,#7a2cff,#b44bff);border-color:#b44bff}',
+    '#zfPage h2{font-size:18px;margin:4px 0 10px}',
+    '#zfList .row{border:1.5px solid #3a1c80;border-radius:22px;background:linear-gradient(180deg,#0b0620,#05020c);padding:12px;margin:0 0 10px;align-items:center;gap:10px}',
+    '#zfList .row .icon-btn{background:#7a2cff;border-radius:16px;width:44px;height:44px;color:#fff;flex:none}',
+    '#zfList .zf-av{position:relative;display:block;flex:none}#zfList .zf-av>*{width:54px;height:54px}#zfList .zf-av .dot{position:absolute;right:0;bottom:0;width:15px;height:15px;border-radius:50%;background:#22d45e;border:3px solid #05020c}',
+    '.zf-dots{width:26px;height:44px;color:#fff;font-size:24px;line-height:1;background:none;border:0;flex:none}',
+    '.zf-empty{text-align:center;color:#a99bd6;padding:20px 10px}'
+  ].join('');
+  document.head.append(css);
+
+  const menuIcon = h('span', { class: 'zi', style: 'width:24px;height:24px;flex:none' });
+  menuIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M21 21l-4.8-4.8"/></svg>';
+  const item = h('button', { type: 'button', id: 'zfItem' }, menuIcon, h('div', { class: 'grow' }, h('strong', null, 'Find People'), h('small', null, 'Search by ZOLVIA number, see your friends')));
+  menuEl.prepend(item);
+  item.onclick = () => {
+    menuEl.hidden = true;
+    const gate = document.getElementById('zvGate'); if (gate) gate.hidden = true;
+    const fab = document.getElementById('zvFab'); if (fab) fab.classList.remove('up');
+    openFind();
+  };
+
+  function row(p) {
+    const state = presence(p);
+    const msg = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Message ' + p.display_name }, icon(CHAT));
+    const inner = person(p, '', msg);
+    inner.querySelector('.sub').replaceChildren(...(state ? [state, ' • '] : []), pretty(p.app_number));
+    const av = inner.firstElementChild;
+    const w = h('span', { class: 'zf-av' }); av.replaceWith(w); w.append(av);
+    if (typeof online !== 'undefined' && online.has(p.id)) w.append(h('span', { class: 'dot' }));
+    inner.append(h('button', { class: 'zf-dots', type: 'button', 'aria-label': 'More about ' + p.display_name, onclick: e => { e.stopPropagation(); rowMenu(p); } }, '⋮'));
+    msg.onclick = e => { e.stopPropagation(); openChat(p); closePage(); };
+    return clickable(inner, () => { openPerson(p); closePage(); });
+  }
+  function rowMenu(p) {
+    const act = (label, fn) => h('button', { class: 'btn ghost', type: 'button', style: 'margin:5px 0', onclick: () => { closeSheet(); setTimeout(fn, 60); } }, label);
+    openSheet(h('div', { style: 'display:flex;align-items:center;gap:12px;margin-bottom:8px' }, avatar(p), h('div', null, h('strong', { 'data-no-i18n': '' }, p.display_name), h('div', { class: 'sub' }, pretty(p.app_number)))),
+      act('💬 Message', () => { openChat(p); closePage(); }),
+      act('📞 Voice call', () => { if (typeof startCall === 'function') startCall(p); }),
+      act('🎁 Send gift', async () => { closePage(); await openPerson(p); const g = $('personGift'); if (g) g.click(); }),
+      act('👤 View profile', () => { openPerson(p); closePage(); }),
+      act('📋 Copy number', async () => { try { await navigator.clipboard.writeText(pretty(p.app_number)); say('Number copied.'); } catch (e) { say(pretty(p.app_number)); } }));
+  }
+
+  let page = null, pushed = false;
+  function closePage(silent) {
+    if (!page) return;
+    page.remove(); page = null;
+    if (!silent && pushed) { try { history.back(); } catch (e) {} }
+    pushed = false;
+  }
+  addEventListener('popstate', () => { if (page) closePage(true); });
+
+  function openFind() {
+    let chip = 'all';
+    const num = h('input', { inputmode: 'numeric', maxlength: '14', placeholder: 'Search by ZOLVIA number…', 'aria-label': 'ZOLVIA number' });
+    num.oninput = () => { num.value = pretty(num.value.replace(/\D/g, '')); };
+    const btn = h('button', { type: 'button' }, 'Search');
+    const found = h('div', { id: 'zfFound' });
+    const form = h('form', { id: 'zfForm' }, num, btn);
+    const list = h('div', { id: 'zfList' });
+    const chips = h('div', { class: 'zf-chips' });
+    const mkChip = (id, label) => { const b = h('button', { type: 'button', class: id === 'all' ? 'on' : '' }, label); b.onclick = () => { chip = id; [...chips.children].forEach(x => x.classList.toggle('on', x === b)); paint(); }; return b; };
+    chips.append(mkChip('all', 'All friends'), mkChip('online', 'Online'));
+    function paint() {
+      const fr = (friends || []).filter(p => chip !== 'online' || (typeof online !== 'undefined' && online.has(p.id)));
+      list.replaceChildren(...(fr.length ? fr.map(row) : [h('div', { class: 'zf-empty' }, chip === 'online' ? 'No friends online right now.' : 'You have no friends yet.')]));
+    }
+    form.onsubmit = async e => {
+      e.preventDefault(); say(); found.replaceChildren();
+      const n = num.value.replace(/\D/g, '');
+      if (n.length !== 10) return say('Enter the full 10-digit number.', true);
+      btn.disabled = true;
+      const { data, error } = await db.rpc('find_by_number', { num: n });
+      btn.disabled = false;
+      if (error) return fail(error);
+      if (!data.length) return say('No user has that number.', true);
+      found.replaceChildren(person(data[0], pretty(data[0].app_number), button('Add friend', '', async () => {
+        const reply = await db.rpc('send_friend_request', { num: n });
+        if (reply.error) return fail(reply.error);
+        say({ pending: 'You already sent a request.', friends: 'You are already friends.', accepted: 'You are now friends.', self: 'That is your own number.' }[reply.data] || 'Request sent.');
+        found.replaceChildren(); await refresh(); paint();
+      })));
+    };
+    paint();
+    page = h('div', { id: 'zfPage' },
+      h('div', { class: 'top' }, h('button', { type: 'button', 'aria-label': 'Back', onclick: () => closePage() }, '‹'), h('h1', null, 'Find People')),
+      h('div', { class: 'scroll' }, h('p', { class: 'zx-sub' }, 'Find people with their ZOLVIA number.'), form, found, chips, h('h2', null, 'My Friends'), list));
+    document.body.append(page);
+    try { history.pushState({ zf: true }, ''); pushed = true; } catch (e) {}
+  }
+})();
+
+</script>
 </body>
 </html>
