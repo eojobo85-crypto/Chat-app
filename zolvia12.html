@@ -4403,7 +4403,7 @@ nav button svg[data-dots]{stroke-width:4}
   keep = m => {
     const r = keepBefore(m);
     try {
-      if (m && m.gift && me && !shown.has(m.id || m.client_id) && Math.abs(Date.now() - new Date(m.created_at)) < 120000 && giftInfo(m.gift)[3] >= BIG) {
+      if (m && m.gift && me && !shown.has(m.id || m.client_id) && Math.abs(Date.now() - new Date(m.created_at)) < 120000 && giftInfo(m.gift)[3] >= BIG && m.sender === me) {
         shown.add(m.id || m.client_id);
         const p = (typeof friends !== 'undefined' && friends || []).find(x => x.id === m.sender);
         show(m.gift, p ? p.display_name : 'Someone', m.sender === me);
@@ -5398,6 +5398,81 @@ nav button svg[data-dots]{stroke-width:4}
     return node;
   };
   try { render(); } catch (e) {}
+})();
+
+</script>
+<script>
+//////////////////////////////////////////////////////////////////
+// ---------- ZOLVIA v20: the person who RECEIVES any gift sees a full-screen show ----------
+(() => {
+  const css = document.createElement('style');
+  css.textContent = [
+    '#zvRecv{position:fixed;inset:0;z-index:105;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,rgba(92,34,190,.92),rgba(8,3,22,.96) 70%);overflow:hidden;animation:zrIn .3s ease-out}',
+    '@keyframes zrIn{from{opacity:0}to{opacity:1}}',
+    '#zvRecv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}',
+    '#zvRecv .zr-rays{position:absolute;left:50%;top:42%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(rgba(255,255,255,.13) 0 6deg,transparent 6deg 18deg);animation:zrSpin 22s linear infinite;-webkit-mask-image:radial-gradient(circle,#000 0,transparent 60%);mask-image:radial-gradient(circle,#000 0,transparent 60%)}',
+    '@keyframes zrSpin{to{transform:rotate(360deg)}}',
+    '#zvRecv .zr-p{position:absolute;bottom:-12%;font-size:30px;opacity:0;animation:zrUp 4.5s ease-in infinite;filter:drop-shadow(0 0 6px #fff8)}',
+    '@keyframes zrUp{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-120vh) scale(1.2) rotate(25deg);opacity:0}}',
+    '#zvRecv .zr-card{position:relative;width:min(86vw,360px);padding:18px 16px 16px;border-radius:26px;text-align:center;background:linear-gradient(#2c0f66,#14082f);border:2px solid #a56cff;box-shadow:0 0 34px #8a3cffcc;animation:zrPop .45s cubic-bezier(.2,1.4,.4,1)}',
+    '@keyframes zrPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}',
+    '#zvRecv h1{margin:0 0 4px;font-size:25px;color:#fff}',
+    '#zvRecv .zr-x{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:50%;border:2px solid #a56cff;background:rgba(20,8,48,.8);color:#fff;font-size:20px;line-height:1}',
+    '#zvRecv .zr-art{font-size:104px;line-height:1.1;margin:6px 0;filter:drop-shadow(0 0 18px #ff7ad9) drop-shadow(0 0 34px #b07cff);animation:zrBeat 1.6s ease-in-out infinite}',
+    '@keyframes zrBeat{50%{transform:scale(1.12) rotate(-3deg)}}',
+    '#zvRecv .zr-t{font-size:17px;color:#fff;margin:4px 0}#zvRecv .zr-t b{color:#e29bff}',
+    '#zvRecv .zr-c{font-size:22px;font-weight:800;color:#ffe27a;margin:8px 0 12px;text-shadow:0 0 10px #ffb80088}',
+    '#zvRecv .zr-ok{width:100%;padding:14px;border-radius:30px;border:0;color:#fff;font-size:18px;font-weight:800;background:linear-gradient(90deg,#7a2cff,#c24bff);box-shadow:0 0 18px #9b30ffaa}',
+    '@media (prefers-reduced-motion:reduce){#zvRecv .zr-rays,#zvRecv .zr-p,#zvRecv .zr-art{animation:none}}'
+  ].join('');
+  document.head.append(css);
+
+  const shown = new Set();
+  function receive(m, who) {
+    const [, name, art, price] = giftInfo(m.gift);
+    const old = $('zvRecv'); if (old) old.remove();
+    const d = h('div', { id: 'zvRecv', role: 'dialog', 'aria-label': 'Gift received' });
+    // a real video file, if one was added: gifts/<code>.mp4 plays full screen behind the card
+    const v = document.createElement('video');
+    v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.src = 'gifts/' + m.gift + '.mp4';
+    v.oncanplay = () => { d.prepend(v); v.play().catch(() => {}); };
+    v.onerror = () => v.remove();
+    d.append(h('div', { class: 'zr-rays' }));
+    const bits = [art, '✨', art, '💜', '✨', art, '⭐', art, '💫', art, '✨', '💜'];
+    bits.forEach((b, i) => { const p = h('span', { class: 'zr-p' }, b); p.style.left = (4 + i * 8) + '%'; p.style.animationDelay = ((i * 0.37) % 3.2) + 's'; p.style.fontSize = (22 + (i % 4) * 8) + 'px'; d.append(p); });
+    const close = () => { d.remove(); clearTimeout(timer); };
+    const ok = h('button', { class: 'zr-ok', type: 'button' }, 'Thank You! 💜');
+    ok.onclick = async () => {
+      ok.disabled = true;
+      const { data, error } = await db.rpc('send_message', { to_id: m.sender, body: 'Thank you for the ' + name + ' 💜', client_id: crypto.randomUUID() });
+      if (error) { ok.disabled = false; return fail(error); }
+      keep(data); close(); say('Thank you sent.');
+    };
+    d.append(h('div', { class: 'zr-card' },
+      h('button', { class: 'zr-x', type: 'button', 'aria-label': 'Close', onclick: close }, '×'),
+      h('h1', null, 'Gift Received!'),
+      h('div', { class: 'zr-art' }, art),
+      h('div', { class: 'zr-t' }, 'You received a ', h('b', { 'data-no-i18n': '' }, name)),
+      h('div', { class: 'zr-t' }, 'from ', h('b', { 'data-no-i18n': '' }, who + ' 💜')),
+      h('div', { class: 'zr-c' }, '🪙 ' + Number(price).toLocaleString('en-US') + ' Coins'),
+      ok));
+    document.body.append(d);
+    const timer = setTimeout(() => { if (d.isConnected && !ok.disabled) d.remove(); }, 12000);
+  }
+
+  const keepBefore = keep;
+  keep = m => {
+    const r = keepBefore(m);
+    try {
+      const id = m && (m.id || m.client_id);
+      if (m && m.gift && me && m.sender !== me && m.recipient === me && !shown.has(id) && Math.abs(Date.now() - new Date(m.created_at)) < 120000) {
+        shown.add(id);
+        const p = (typeof friends !== 'undefined' && friends || []).find(x => x.id === m.sender);
+        receive(m, p ? p.display_name : 'a friend');
+      }
+    } catch (e) {}
+    return r;
+  };
 })();
 
 </script>
