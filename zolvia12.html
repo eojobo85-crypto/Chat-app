@@ -3180,7 +3180,7 @@ function draw(toBottom) {
         m.failed ? '  Not sent. Tap to retry' : !m.id ? '  Sending' : m.read_at ? '  ✓✓ Read' : m.delivered_at ? '  ✓✓ Delivered' : '  ✓ Sent'));
     }
     const content = m.media_path ? [mediaNode(m), meta] : m.audio_path ? [voiceNode(m), meta]
-      : m.gift ? [h('span', { class: 'art' }, giftInfo(m.gift)[2]), h('strong', null, giftInfo(m.gift)[1]), meta] : [m.body, meta];
+      : m.gift ? [h('span', { class: 'art' }, giftInfo(m.gift)[2]), h('strong', null, giftInfo(m.gift)[1]), h('span', { class: 'gprice', 'data-no-i18n': '' }, '🪙 ' + Number(giftInfo(m.gift)[3]).toLocaleString('en-US')), meta] : [m.body, meta];
     const bubble = h('div', { class: 'bubble' + (mine ? ' mine' : '') + (m.failed ? ' failed' : '') + (m.gift ? ' present' : '') + (m.audio_path ? ' voice' : '') + (m.media_path ? ' media' : '') }, ...content);
     if (m.failed) bubble.onclick = () => deliver(m);
     nodes.push(bubble);
@@ -5423,42 +5423,56 @@ nav button svg[data-dots]{stroke-width:4}
     '#zvRecv .zr-t{font-size:17px;color:#fff;margin:4px 0}#zvRecv .zr-t b{color:#e29bff}',
     '#zvRecv .zr-c{font-size:22px;font-weight:800;color:#ffe27a;margin:8px 0 12px;text-shadow:0 0 10px #ffb80088}',
     '#zvRecv .zr-ok{width:100%;padding:14px;border-radius:30px;border:0;color:#fff;font-size:18px;font-weight:800;background:linear-gradient(90deg,#7a2cff,#c24bff);box-shadow:0 0 18px #9b30ffaa}',
+    '#zvRecv .zr-top{position:absolute;left:0;right:0;top:0;padding:max(10px,env(safe-area-inset-top)) 10px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;max-height:38vh;overflow-y:auto;background:linear-gradient(rgba(10,4,28,.92) 70%,transparent)}#zvRecv .zr-top>small{color:#e8d2ff;font-weight:700;flex:0 0 100%;text-align:center}#zvRecv .zr-mini{flex:none;display:flex;flex-direction:column;align-items:center;min-width:56px;padding:4px 6px;border-radius:14px;border:1.5px solid #a56cff;background:rgba(40,14,92,.85);color:#fff}#zvRecv .zr-mini span{font-size:26px;line-height:1.1}#zvRecv .zr-mini small{font-size:10px;color:#d8c2ff}#zvRecv .zr-mini b{font-size:10px;color:#ffe27a}',
+    '.bubble.present .gprice{display:block;font-size:19px;font-weight:800;color:#ffd54a;margin:2px 0 4px;text-shadow:0 0 8px #ffb80066}',
     '@media (prefers-reduced-motion:reduce){#zvRecv .zr-rays,#zvRecv .zr-p,#zvRecv .zr-art{animation:none}}'
   ].join('');
   document.head.append(css);
 
   const shown = new Set();
-  function receive(m, who) {
-    const [, name, art, price] = giftInfo(m.gift);
+  let batch = [], timer = 0;
+  const close = () => { const d = $('zvRecv'); if (d) d.remove(); clearTimeout(timer); batch = []; };
+  // the most valuable gift is the main one; the others sit in a row at the top
+  function paintRecv() {
     const old = $('zvRecv'); if (old) old.remove();
+    const best = batch.reduce((x, y) => giftInfo(y.m.gift)[3] > giftInfo(x.m.gift)[3] ? y : x, batch[0]);
+    const rest = batch.filter(x => x !== best);
+    const [, name, art, price] = giftInfo(best.m.gift);
     const d = h('div', { id: 'zvRecv', role: 'dialog', 'aria-label': 'Gift received' });
     // a real video file, if one was added: gifts/<code>.mp4 plays full screen behind the card
     const v = document.createElement('video');
-    v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.src = 'gifts/' + m.gift + '.mp4';
+    v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.src = 'gifts/' + best.m.gift + '.mp4';
     v.oncanplay = () => { d.prepend(v); v.play().catch(() => {}); };
     v.onerror = () => v.remove();
     d.append(h('div', { class: 'zr-rays' }));
     const bits = [art, '✨', art, '💜', '✨', art, '⭐', art, '💫', art, '✨', '💜'];
     bits.forEach((b, i) => { const p = h('span', { class: 'zr-p' }, b); p.style.left = (4 + i * 8) + '%'; p.style.animationDelay = ((i * 0.37) % 3.2) + 's'; p.style.fontSize = (22 + (i % 4) * 8) + 'px'; d.append(p); });
-    const close = () => { d.remove(); clearTimeout(timer); };
+    if (rest.length) d.append(h('div', { class: 'zr-top' }, h('small', null, rest.length + ' more gift' + (rest.length > 1 ? 's' : '')),
+      ...rest.map(x => { const [, n2, a2, p2] = giftInfo(x.m.gift); return h('div', { class: 'zr-mini', title: n2 }, h('span', null, a2), h('b', { 'data-no-i18n': '' }, '🪙 ' + Number(p2).toLocaleString('en-US')), h('small', { 'data-no-i18n': '' }, x.who.slice(0, 8))); })));
     const ok = h('button', { class: 'zr-ok', type: 'button' }, 'Thank You! 💜');
     ok.onclick = async () => {
       ok.disabled = true;
-      const { data, error } = await db.rpc('send_message', { to_id: m.sender, body: 'Thank you for the ' + name + ' 💜', client_id: crypto.randomUUID() });
-      if (error) { ok.disabled = false; return fail(error); }
-      keep(data); close(); say('Thank you sent.');
+      const bySender = new Map(); batch.forEach(x => { const k = x.m.sender, l = bySender.get(k) || []; l.push(giftInfo(x.m.gift)[1]); bySender.set(k, l); });
+      for (const [to, list] of bySender) {
+        const { data, error } = await db.rpc('send_message', { to_id: to, body: 'Thank you for the ' + [...new Set(list)].join(', ') + ' 💜', client_id: crypto.randomUUID() });
+        if (error) { ok.disabled = false; return fail(error); }
+        keep(data);
+      }
+      close(); say('Thank you sent.');
     };
     d.append(h('div', { class: 'zr-card' },
       h('button', { class: 'zr-x', type: 'button', 'aria-label': 'Close', onclick: close }, '×'),
       h('h1', null, 'Gift Received!'),
       h('div', { class: 'zr-art' }, art),
       h('div', { class: 'zr-t' }, 'You received a ', h('b', { 'data-no-i18n': '' }, name)),
-      h('div', { class: 'zr-t' }, 'from ', h('b', { 'data-no-i18n': '' }, who + ' 💜')),
-      h('div', { class: 'zr-c' }, '🪙 ' + Number(price).toLocaleString('en-US') + ' Coins'),
+      h('div', { class: 'zr-t' }, 'from ', h('b', { 'data-no-i18n': '' }, best.who + ' 💜')),
+      h('div', { class: 'zr-c' }, '🪙 ' + Number(price).toLocaleString('en-US') + ' Coins' + (rest.length ? '  + ' + rest.length + ' more' : '')),
       ok));
     document.body.append(d);
-    const timer = setTimeout(() => { if (d.isConnected && !ok.disabled) d.remove(); }, 12000);
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (d.isConnected && !ok.disabled) close(); }, 12000);
   }
+  function receive(m, who) { batch.push({ m, who }); paintRecv(); }
 
   const keepBefore = keep;
   keep = m => {
