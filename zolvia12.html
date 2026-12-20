@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0a0512">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="zolvia-icon.svg">
@@ -312,6 +312,7 @@ select.input{appearance:none;background:var(--bg)}
 #chat[data-size="s"] .bubble{font-size:13px}
 #chat[data-size="l"] .bubble{font-size:18px}
 @media (max-width:340px){#sendForm .round{width:38px;height:38px}#sendForm{gap:4px}}
+html,body{touch-action:manipulation}
 </style>
 <style>/* ZOLVIA v3: voice calls */
 #callScreen{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12vh 20px calc(8vh + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 20%,#4a1090,#12062a 60%,#07040f);text-align:center;animation:in .2s ease}
