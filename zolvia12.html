@@ -5503,5 +5503,261 @@ nav button svg[data-dots]{stroke-width:4}
 })();
 
 </script>
+<script>
+//////////////////////////////////////////////////////////////////
+// ---------- ZOLVIA v21: Status (global 24-hour status feed; Everyone or Friends only; block-safe) ----------
+(() => {
+  const explore = document.getElementById('tab-friends'); if (!explore || document.getElementById('tab-status')) return;
+  const BG = { purple: 'linear-gradient(160deg,#6b1fff,#b44bff)', blue: 'linear-gradient(160deg,#1b3fd8,#38b6ff)', pink: 'linear-gradient(160deg,#d4177f,#ff7ac8)', green: 'linear-gradient(160deg,#0b8f5a,#5ee6a8)', sunset: 'linear-gradient(160deg,#ff5a36,#ffb84d)', night: 'linear-gradient(160deg,#0b0620,#3a1b8f)' };
+  const BGK = Object.keys(BG);
+  const S = { list: [], loaded: false, filter: 'all', aud: (() => { try { return localStorage.getItem('zs_aud') === 'everyone' ? 'everyone' : 'friends'; } catch (e) { return 'friends'; } })() };
+  const ago = iso => { const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000)); return m < 1 ? 'Just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.floor(m / 60) + ' h ago' : 'Yesterday'; };
+  const left = iso => { const m = Math.max(0, Math.round((new Date(iso) - Date.now()) / 60000)); return m >= 60 ? Math.floor(m / 60) + ' h left' : m + ' min left'; };
+  const uid = () => crypto.randomUUID();
+
+  // ----- styles (same dark purple look) -----
+  const css = document.createElement('style');
+  css.textContent = [
+    '.zs-strip{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 10px;margin:0 -2px 6px;scrollbar-width:none}.zs-strip::-webkit-scrollbar{display:none}',
+    '.zs-bub{flex:none;width:68px;text-align:center;color:#fff;font-size:12.5px}.zs-bub .zs-ring{width:64px;height:64px;margin:0 auto 5px}.zs-bub span.n{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.zs-ring{position:relative;border-radius:50%;padding:3px;background:linear-gradient(135deg,#7a2cff,#ff5ad8)}.zs-ring.seen{background:#3b2f63}.zs-ring.none{background:#241846}',
+    '.zs-ring .avatar{width:100%!important;height:100%!important;border:3px solid #05020c;box-sizing:border-box;font-size:22px}.zs-ring .avatar img{border-radius:50%}',
+    '.zs-plus{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--grad,#8a2cff);border:2.5px solid #05020c;display:grid;place-items:center;color:#fff;font-size:15px;line-height:1;font-weight:700}',
+    '.zs-head{display:flex;align-items:center;justify-content:space-between;margin:14px 0 6px}.zs-head h2{margin:0;font-size:18px}.zs-head button{color:#c9a6ff;font-weight:700;font-size:13px;padding:4px 6px}',
+    '.zs-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:#fff;padding:10px 12px;margin:0 0 10px;border-radius:20px;border:1.5px solid #3a2478;background:#0a0618}.zs-card .m{flex:1;min-width:0}.zs-card strong{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.zs-card small{display:block;color:#a99bd6;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.zs-card .zs-ring{width:56px;height:56px;flex:none}',
+    '.zs-tag{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:9px;border:1px solid #5a26c9;color:#c9a6ff;margin-left:6px;vertical-align:middle}',
+    '.zs-heart{flex:none;color:#ff7ab8;font-size:13px;white-space:nowrap}',
+    '.zs-mine{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:#fff;padding:12px;border-radius:22px;border:1.5px solid #4a2aa8;background:linear-gradient(90deg,#1b0b45,#0b0620);margin:6px 0 4px}.zs-mine .zs-ring{width:56px;height:56px;flex:none}.zs-mine .m{flex:1;min-width:0}.zs-mine strong{display:block;font-size:16px}.zs-mine small{color:#b7a8dd;font-size:13px}.zs-mine .go{flex:none;padding:8px 14px;border-radius:18px;background:var(--grad,#8a2cff);color:#fff;font-weight:700;font-size:13px}',
+    '.zs-note{display:flex;gap:10px;align-items:center;margin:14px 0 8px;padding:12px 14px;border-radius:18px;border:1.5px solid #3a2478;background:#0b0620;color:#b7a8dd;font-size:12.5px}.zs-note b{color:#fff}',
+    '.zs-empty{text-align:center;color:#a99bd6;padding:26px 10px}.zs-empty strong{display:block;color:#fff;font-size:17px;margin-bottom:6px}',
+    '#zsView{position:fixed;inset:0;z-index:90;background:#000;display:flex;flex-direction:column;color:#fff;touch-action:manipulation}',
+    '#zsView .bars{display:flex;gap:4px;padding:10px 10px 4px}#zsView .bars i{flex:1;height:3px;border-radius:2px;background:#ffffff40;overflow:hidden}#zsView .bars i b{display:block;height:100%;width:0;background:#fff}',
+    '#zsView .top{display:flex;align-items:center;gap:10px;padding:6px 12px;z-index:2}#zsView .top .avatar{width:40px;height:40px}#zsView .top .w{flex:1;min-width:0}#zsView .top strong{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#zsView .top small{color:#ffffffb0;font-size:12px}#zsView .top button{width:42px;height:42px;border-radius:50%;color:#fff;font-size:22px;display:grid;place-items:center}',
+    '#zsView .body{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}#zsView .body .tx{padding:28px 26px;text-align:center;font-size:26px;font-weight:700;line-height:1.35;word-break:break-word;white-space:pre-wrap;max-height:100%;overflow:auto}#zsView .body img{max-width:100%;max-height:100%;object-fit:contain}',
+    '#zsView .cap{position:absolute;left:0;right:0;bottom:0;padding:34px 18px 14px;background:linear-gradient(transparent,#000a);font-size:16px;text-align:center;white-space:pre-wrap;word-break:break-word}',
+    '#zsView .tap{position:absolute;top:0;bottom:0;width:34%;z-index:1}#zsView .tap.l{left:0}#zsView .tap.r{right:0}',
+    '#zsView .bot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));z-index:2}',
+    '#zsView .like{display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:26px;background:#ffffff1c;color:#fff;font-size:16px;font-weight:700}#zsView .like.on{background:#ff3d8b33;color:#ff7ab8}#zsView .like svg{width:24px;height:24px}',
+    '#zsView .vw{padding:10px 16px;border-radius:24px;background:#ffffff1c;color:#fff;font-weight:700}#zsView .left{color:#ffffffa0;font-size:12px}',
+    '.zs-sw{display:flex;gap:8px;margin:8px 0}.zs-sw button{width:34px;height:34px;border-radius:50%;border:2px solid transparent}.zs-sw button.on{border-color:#fff}',
+    '.zs-prev{border-radius:20px;min-height:150px;display:flex;align-items:center;justify-content:center;padding:6px;margin:6px 0;overflow:hidden}.zs-prev textarea{width:100%;min-height:130px;background:transparent;border:0;outline:0;resize:none;color:#fff;font-weight:700;font-size:22px;line-height:1.35;font-family:inherit;text-align:center;box-sizing:border-box;padding:12px}.zs-prev textarea::placeholder{color:#ffffffa0}.zs-prev img{max-width:100%;max-height:260px;border-radius:14px}',
+    '.zs-seg{display:flex;gap:8px;margin:8px 0}.zs-seg button{flex:1;padding:12px 8px;border-radius:16px;border:1.5px solid #3a2478;background:#0b0620;color:#fff;font-weight:700;font-size:14px}.zs-seg button.on{border-color:#b44bff;background:#2a1260}',
+    '.zs-vr{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #241846}.zs-vr .avatar{width:40px;height:40px}.zs-vr .grow{flex:1;min-width:0}.zs-vr small{color:#a99bd6;display:block}'
+  ].join('\n');
+  document.head.append(css);
+
+  // ----- page -----
+  const page = h('section', { id: 'tab-status', class: 'view', hidden: '' });
+  document.getElementById('tab-gifts').before(page);
+  if (typeof PAGES !== 'undefined' && !PAGES.includes('status')) PAGES.push('status');
+
+  const rpc = async (name, args) => { const { data, error } = await db.rpc(name, args); if (error) throw error; return data; };
+  const urls = new Map();
+  const picUrl = async path => {
+    const hit = urls.get(path); if (hit && hit.exp > Date.now()) return hit.url;
+    const { data, error } = await db.storage.from('statusmedia').createSignedUrl(path, 600);
+    if (error) throw error; urls.set(path, { url: data.signedUrl, exp: Date.now() + 480000 }); return data.signedUrl;
+  };
+  const av = s => avatar({ id: 'x', display_name: s.display_name || '?', avatar_path: s.avatar_path });
+  const ring = (s, seen, none) => h('div', { class: 'zs-ring' + (none ? ' none' : seen ? ' seen' : '') }, av(s));
+
+  function groups() {
+    const m = new Map();
+    S.list.forEach(s => { if (!m.has(s.author_key)) m.set(s.author_key, []); m.get(s.author_key).push(s); });
+    const out = [...m.values()].map(a => a.sort((x, y) => new Date(x.created_at) - new Date(y.created_at)));
+    const unseen = a => a.some(s => !s.viewed);
+    out.sort((a, b) => (unseen(b) - unseen(a)) || (new Date(b[b.length - 1].created_at) - new Date(a[a.length - 1].created_at)));
+    return out;
+  }
+  const mineList = () => S.list.filter(s => s.is_mine).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  const preview = s => s.kind === 'image' ? '📷 Photo' + (s.body ? ' · ' + s.body : '') : s.body;
+
+  async function load(quiet) {
+    if (typeof me === 'undefined' || !me) return;
+    try {
+      S.list = await rpc('status_feed', { p_limit: 150 }); S.loaded = true;
+      paint(); paintStrip();
+    } catch (e) { if (!quiet) say('Could not load status. ' + (e.message || ''), true); }
+  }
+  async function purge() {
+    try { const old = await rpc('purge_my_statuses'); if (old && old.length) db.storage.from('statusmedia').remove(old); } catch (e) {}
+  }
+
+  // ----- Status page -----
+  function paint() {
+    const mine = mineList(), others = groups().filter(a => !a[0].is_mine).filter(a => S.filter === 'all' || a[0].is_friend);
+    const myName = (typeof profile !== 'undefined' && profile) || { display_name: 'Me' };
+    const views = mine.length ? '' : '';
+    const chip = (k, t) => h('button', { type: 'button', class: S.filter === k ? 'active' : '', onclick: () => { S.filter = k; paint(); } }, t);
+    page.replaceChildren(
+      h('div', { class: 'head', style: 'justify-content:flex-start;gap:10px' }, h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Back', style: 'width:40px;height:40px;color:#fff;font-size:26px', onclick: () => history.back() }, '‹'), h('h1', null, 'Status')),
+      h('p', { class: 'zx-sub', style: 'margin:0 0 10px;color:#b7a8dd' }, 'Moments from people around ZOLVIA. They disappear after 24 hours.'),
+      h('button', { type: 'button', class: 'zs-mine', onclick: () => mine.length ? openViewer(mine, 0) : openPost() },
+        h('div', { class: 'zs-ring' + (mine.length ? '' : ' none') }, avatar({ id: 'x', display_name: myName.display_name, avatar_path: myName.avatar_path }), mine.length ? null : h('span', { class: 'zs-plus' }, '+')),
+        h('div', { class: 'm' }, h('strong', null, 'My status'), h('small', null, mine.length ? mine.length + ' active · ' + left(mine[mine.length - 1].expires_at) : 'Tap to add a status update')),
+        h('span', { class: 'go', onclick: e => { e.stopPropagation(); openPost(); } }, '＋ Add')),
+      h('div', { class: 'chips', style: 'margin-top:12px' }, chip('all', 'Everyone'), chip('friends', 'Friends')),
+      h('div', { class: 'zs-head' }, h('h2', null, 'Recent updates'), h('button', { type: 'button', onclick: () => load() }, '↻ Refresh')),
+      ...(others.length ? others.map(a => {
+        const last = a[a.length - 1], seen = a.every(s => s.viewed), likes = a.reduce((n, s) => n + Number(s.like_count), 0);
+        return h('button', { type: 'button', class: 'zs-card', onclick: () => openViewer(a, Math.max(0, a.findIndex(s => !s.viewed))) },
+          ring(a[0], seen),
+          h('div', { class: 'm' }, h('strong', { 'data-no-i18n': '' }, a[0].display_name, a[0].is_friend ? h('span', { class: 'zs-tag' }, 'Friend') : null), h('small', null, ago(last.created_at) + ' · ' + (a.length > 1 ? a.length + ' updates' : preview(last)))),
+          likes ? h('span', { class: 'zs-heart' }, '❤ ' + likes) : null);
+      }) : [h('div', { class: 'zs-empty' }, h('strong', null, S.loaded ? (S.filter === 'friends' ? 'No status from friends yet' : 'No status updates yet') : 'Loading…'), S.loaded ? (S.filter === 'friends' ? 'When your friends post, you will see it here.' : 'Be the first. Tap “Add” to post a status.') : '')]),
+      h('div', { class: 'zs-note' }, h('span', { style: 'font-size:22px' }, '🛡️'), h('div', null, h('b', null, 'Viewing is separate from your account. '), 'People who see your status cannot open your profile, number or chats. People you block never see it.')));
+  }
+
+  // ----- strip on Explore -----
+  const strip = h('div', { id: 'zsStripBox' });
+  explore.prepend(strip);
+  function paintStrip() {
+    const mine = mineList(), gs = groups().filter(a => !a[0].is_mine).slice(0, 14);
+    const myName = (typeof profile !== 'undefined' && profile) || { display_name: 'Me' };
+    strip.replaceChildren(
+      h('div', { class: 'zs-head', style: 'margin-top:2px' }, h('h2', null, 'Status'), h('button', { type: 'button', onclick: () => go('status') }, 'See all ›')),
+      h('div', { class: 'zs-strip' },
+        h('button', { type: 'button', class: 'zs-bub', onclick: () => mine.length ? openViewer(mine, 0) : openPost() },
+          h('div', { class: 'zs-ring' + (mine.length ? '' : ' none') }, avatar({ id: 'x', display_name: myName.display_name, avatar_path: myName.avatar_path }), h('span', { class: 'zs-plus', onclick: e => { e.stopPropagation(); openPost(); } }, '+')), h('span', { class: 'n' }, 'My status')),
+        ...gs.map(a => h('button', { type: 'button', class: 'zs-bub', onclick: () => openViewer(a, Math.max(0, a.findIndex(s => !s.viewed))) }, ring(a[0], a.every(s => s.viewed)), h('span', { class: 'n', 'data-no-i18n': '' }, a[0].display_name)))));
+  }
+
+  // ----- post sheet -----
+  function openPost() {
+    let bg = 'purple', file = null, objUrl = null, aud = S.aud, busy = false;
+    const ta = h('textarea', { maxlength: '500', placeholder: 'What is on your mind?', 'aria-label': 'Status text' });
+    const prev = h('div', { class: 'zs-prev', style: 'background:' + BG[bg] }, ta);
+    const sw = h('div', { class: 'zs-sw' });
+    const drawSw = () => sw.replaceChildren(...BGK.map(k => h('button', { type: 'button', class: k === bg ? 'on' : '', 'aria-label': k, style: 'background:' + BG[k], onclick: () => { bg = k; prev.style.background = BG[k]; drawSw(); } })));
+    drawSw();
+    const pick = h('input', { type: 'file', accept: 'image/*', style: 'display:none' });
+    const photoBtn = h('button', { type: 'button', class: 'btn ghost', style: 'margin:4px 0', onclick: () => pick.click() }, '📷 Add a photo');
+    const clear = () => { file = null; if (objUrl) URL.revokeObjectURL(objUrl); objUrl = null; prev.replaceChildren(ta); prev.style.background = BG[bg]; cap.style.display = 'none'; photoBtn.textContent = '📷 Add a photo'; photoBtn.onclick = () => pick.click(); sw.style.display = ''; };
+    const cap = h('input', { type: 'text', class: 'input', maxlength: '200', placeholder: 'Add a caption (optional)', 'aria-label': 'Caption', style: 'display:none;margin:6px 0' });
+    pick.onchange = async () => {
+      const f = pick.files[0]; pick.value = ''; if (!f) return;
+      if (!/^image\//.test(f.type)) return say('Please choose a photo.', true);
+      try { file = await shrink(f); } catch (e) { return say('Could not read that photo.', true); }
+      if (objUrl) URL.revokeObjectURL(objUrl);
+      objUrl = URL.createObjectURL(file); prev.style.background = '#000';
+      prev.replaceChildren(h('img', { src: objUrl, alt: '' })); cap.style.display = ''; sw.style.display = 'none';
+      photoBtn.textContent = '✖ Remove photo'; photoBtn.onclick = clear;
+    };
+    const segA = h('button', { type: 'button', onclick: () => set('everyone') }, '🌍 Everyone'), segF = h('button', { type: 'button', onclick: () => set('friends') }, '👥 Friends only');
+    const hint = h('p', { class: 'sub', style: 'margin:0 0 8px' });
+    const set = a => { aud = a; segA.className = a === 'everyone' ? 'on' : ''; segF.className = a === 'friends' ? 'on' : ''; hint.textContent = a === 'everyone' ? 'Every ZOLVIA user can see this, except people you blocked. They only see your name, picture and status.' : 'Only your friends can see this.'; };
+    set(aud);
+    const post = h('button', { type: 'button', class: 'btn', onclick: async () => {
+      if (busy) return;
+      const text = (file ? cap.value : ta.value).trim();
+      if (!file && !text) return say('Write something or add a photo first.', true);
+      busy = true; post.disabled = true; post.textContent = 'Posting…';
+      let path = null;
+      try {
+        if (file) {
+          path = me + '/' + uid() + '.jpg';
+          const up = await db.storage.from('statusmedia').upload(path, file, { contentType: 'image/jpeg', upsert: false });
+          if (up.error) throw up.error;
+        }
+        await rpc('post_status', { p_kind: file ? 'image' : 'text', p_body: text || null, p_media_path: path, p_audience: aud, p_bg: file ? null : bg });
+        S.aud = aud; try { localStorage.setItem('zs_aud', aud); } catch (e) {}
+        closeSheet(); say('Status posted.'); await load(true);
+      } catch (e) {
+        if (path) db.storage.from('statusmedia').remove([path]);
+        say('Could not post. ' + (e.message || ''), true); busy = false; post.disabled = false; post.textContent = 'Post status';
+      }
+    } }, 'Post status');
+    openSheet(h('h2', { style: 'margin:0 0 6px' }, 'New status'), prev, cap, sw, pick, photoBtn, h('strong', { style: 'display:block;margin-top:8px' }, 'Who can see this?'), h('div', { class: 'zs-seg' }, segA, segF), hint, post);
+  }
+  function shrink(f) {
+    return new Promise((ok, no) => {
+      const url = URL.createObjectURL(f), im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        c.toBlob(b => b ? ok(b) : no(new Error('x')), 'image/jpeg', 0.82);
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); no(new Error('x')); }; im.src = url;
+    });
+  }
+
+  // ----- full-screen viewer -----
+  let V = null;
+  const HEART = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.800-8 11-8 11z"/></svg>';
+  function openViewer(items, start) {
+    closeViewer(true);
+    V = { items, i: start || 0, timer: null, root: h('div', { id: 'zsView', role: 'dialog', 'aria-label': 'Status' }) };
+    document.body.append(V.root);
+    try { history.pushState({ page: tab }, ''); V.pushed = true; } catch (e) {}
+    showItem();
+  }
+  function closeViewer(silent) {
+    if (!V) return; clearTimeout(V.timer); V.root.remove(); const pushed = V.pushed; V = null;
+    if (!silent && pushed) { try { history.back(); } catch (e) {} }
+    paint(); paintStrip();
+  }
+  addEventListener('popstate', () => { if (V) { V.pushed = false; closeViewer(true); } });
+  function showItem() {
+    if (!V) return;
+    clearTimeout(V.timer);
+    const s = V.items[V.i]; if (!s) return closeViewer();
+    const bars = h('div', { class: 'bars' }, ...V.items.map((_, k) => h('i', null, h('b', { style: 'width:' + (k < V.i ? '100%' : '0') }))));
+    const more = h('button', { type: 'button', 'aria-label': 'More', onclick: () => menu(s) }, '⋮');
+    const top = h('div', { class: 'top' }, av(s), h('div', { class: 'w' }, h('strong', { 'data-no-i18n': '' }, s.is_mine ? 'My status' : s.display_name), h('small', null, ago(s.created_at) + (s.audience === 'everyone' ? ' · Everyone' : ' · Friends only'))), more, h('button', { type: 'button', 'aria-label': 'Close', onclick: () => closeViewer() }, '✕'));
+    const body = h('div', { class: 'body' });
+    if (s.kind === 'text') { body.style.background = BG[s.bg] || BG.purple; body.append(h('div', { class: 'tx' }, s.body)); }
+    else { picUrl(s.media_path).then(u => { if (V && V.items[V.i] === s) { const im = h('img', { alt: '', src: u }); im.onerror = () => im.replaceWith(h('div', { class: 'tx', style: 'font-size:16px' }, 'Could not load this photo.')); body.prepend(im); } }).catch(() => body.prepend(h('div', { class: 'tx', style: 'font-size:16px' }, 'Could not load this photo.'))); if (s.body) body.append(h('div', { class: 'cap' }, s.body)); }
+    body.append(h('div', { class: 'tap l', onclick: () => step(-1) }), h('div', { class: 'tap r', onclick: () => step(1) }));
+    const like = h('button', { type: 'button', class: 'like' + (s.liked ? ' on' : ''), 'aria-label': 'Like', onclick: () => toggleLike(s, like) });
+    const paintLike = () => { like.className = 'like' + (s.liked ? ' on' : ''); like.innerHTML = HEART + '<span>' + Number(s.like_count) + '</span>'; };
+    like.paint = paintLike; paintLike();
+    const bot = h('div', { class: 'bot' }, s.is_mine ? h('button', { type: 'button', class: 'vw', onclick: () => viewers(s) }, '👁 Viewers') : h('span', { class: 'left' }, left(s.expires_at)), like);
+    V.root.replaceChildren(bars, top, body, bot);
+    if (!s.is_mine && !s.viewed) { s.viewed = true; db.rpc('view_status', { sid: s.id }); }
+    const ms = s.kind === 'text' ? Math.min(12000, 5000 + (s.body || '').length * 40) : 7000, fill = bars.children[V.i].firstChild;
+    fill.style.transition = 'width ' + ms + 'ms linear'; requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = '100%'; }));
+    V.timer = setTimeout(() => step(1), ms);
+  }
+  function step(d) { if (!V) return; V.i += d; if (V.i < 0) V.i = 0; if (V.i >= V.items.length) return closeViewer(); showItem(); }
+  async function toggleLike(s, btn) {
+    const want = !s.liked; s.liked = want; s.like_count = Number(s.like_count) + (want ? 1 : -1); btn.paint();
+    try { const n = await rpc('like_status', { sid: s.id, want }); s.like_count = Number(n); btn.paint(); }
+    catch (e) { s.liked = !want; s.like_count = Number(s.like_count) + (want ? -1 : 1); btn.paint(); say('Could not like this. It may no longer be available.', true); load(true); }
+  }
+  function menu(s) {
+    clearTimeout(V.timer);
+    const act = (label, fn) => h('button', { class: 'btn ghost', type: 'button', style: 'margin:5px 0', onclick: () => { closeSheet(); setTimeout(fn, 60); } }, label);
+    if (s.is_mine) openSheet(act('👁 See who viewed', () => viewers(s)), act('🗑 Delete this status', () => del(s)));
+    else openSheet(act('🚩 Report this status', () => report(s)), act('🚫 Block this person', () => confirmBlock(s)));
+  }
+  async function del(s) {
+    try { const path = await rpc('delete_status', { sid: s.id }); if (path) db.storage.from('statusmedia').remove([path]); say('Status deleted.'); S.list = S.list.filter(x => x.id !== s.id); V.items = V.items.filter(x => x.id !== s.id); if (!V.items.length) return closeViewer(); if (V.i >= V.items.length) V.i = V.items.length - 1; showItem(); paint(); paintStrip(); }
+    catch (e) { say('Could not delete.', true); }
+  }
+  function report(s) {
+    openSheet(h('h2', { style: 'margin:0 0 8px' }, 'Report status'), h('p', { class: 'sub' }, 'Tell us what is wrong. The person is not told.'),
+      ...['Spam or scam', 'Nudity or sexual content', 'Violence or hate', 'Something else'].map(r => h('button', { class: 'btn ghost', type: 'button', style: 'margin:5px 0', onclick: async () => { try { await rpc('report_status', { sid: s.id, reason: r }); closeSheet(); say('Thanks. We got your report.'); } catch (e) { say('Could not send report.', true); } } }, r)));
+  }
+  function confirmBlock(s) {
+    openSheet(h('h2', { style: 'margin:0 0 8px' }, 'Block ' + s.display_name + '?'), h('p', { class: 'sub' }, 'You will not see their status, and they will never see yours or like it. You can unblock them in Settings.'),
+      h('button', { class: 'btn', type: 'button', style: 'margin:6px 0', onclick: async () => { try { await rpc('block_status_author', { sid: s.id }); closeSheet(); closeViewer(true); say(s.display_name + ' is blocked.'); await load(true); if (typeof loadSettings === 'function') loadSettings(); } catch (e) { say('Could not block.', true); } } }, 'Block'),
+      h('button', { class: 'btn ghost', type: 'button', onclick: closeSheet }, 'Cancel'));
+  }
+  async function viewers(s) {
+    clearTimeout(V && V.timer);
+    let rows = []; try { rows = await rpc('status_viewers', { sid: s.id }); } catch (e) { return say('Could not load viewers.', true); }
+    openSheet(h('h2', { style: 'margin:0 0 8px' }, 'Viewed by ' + rows.length), ...(rows.length ? rows.map(r => h('div', { class: 'zs-vr' }, av(r), h('div', { class: 'grow' }, h('strong', { 'data-no-i18n': '' }, r.display_name), h('small', null, ago(r.viewed_at))), r.liked ? h('span', { class: 'zs-heart' }, '❤') : null)) : [h('p', { class: 'sub' }, 'No one has viewed this yet.')]));
+  }
+
+  // ----- keep it fresh -----
+  const go0 = showPage;
+  showPage = function (id) { const r = go0.apply(this, arguments); if (id === 'status' || id === 'friends') { if (!S.loaded || Date.now() - (S.at || 0) > 15000) { S.at = Date.now(); purge().then(() => load(true)); } } if (id === 'status') { paint(); [...$('nav').children].forEach(b => b.classList.toggle('active', b.dataset.go === 'friends')); } return r; };
+  setInterval(() => { if (!document.hidden && typeof me !== 'undefined' && me && !V && (tab === 'status' || tab === 'friends')) load(true); }, 45000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && me && (tab === 'status' || tab === 'friends')) load(true); });
+  paint(); paintStrip();
+})();
+
+</script>
 </body>
 </html>
