@@ -5868,5 +5868,35 @@ nav button svg[data-dots]{stroke-width:4}
 })();
 
 </script>
+<script>
+//////////////////////////////////////////////////////////////////
+// ---------- ZOLVIA v15: keep the bottom nav from riding above the keyboard; add a close (✕) to the chat/friends search boxes ----------
+(() => {
+  const nav = document.getElementById('nav');
+  if (nav) {
+    const isTyping = () => { const a = document.activeElement; return a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA'); };
+    const update = () => { nav.style.display = isTyping() ? 'none' : ''; };
+    document.addEventListener('focusin', update);
+    document.addEventListener('focusout', () => setTimeout(update, 150));
+  }
+
+  function addClose(boxId, inputId, toggleId) {
+    const box = document.getElementById(boxId), input = document.getElementById(inputId);
+    if (!box || !input || box.querySelector('.search-close')) return;
+    const close = h('button', { type: 'button', class: 'search-close', 'aria-label': 'Close search' }, '✕');
+    box.append(close); input.style.paddingRight = '44px';
+    const shut = () => { const t = document.getElementById(toggleId); if (t) t.click(); else { box.hidden = true; input.value = ''; if (typeof render === 'function') render(); } };
+    close.onclick = shut;
+    input.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+  }
+  addClose('chatSearchBox', 'chatFilter', 'chatSearchToggle');
+  addClose('homeSearchBox', 'homeSearch', 'searchToggle');
+
+  const css = document.createElement('style');
+  css.textContent = '.search-close{position:absolute;right:14px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--soft,#ffffff1c);color:var(--fg,#fff);font-size:14px}';
+  document.head.append(css);
+})();
+
+</script>
 </body>
 </html>
